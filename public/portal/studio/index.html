@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>BGG Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* BGG Studio v2: view-first. Ben reads; Claude does the work. Pattern source: Linear (inset panel, properties rail, status icons), Attio (calm AI composer). */
+:root{--bg:#0e0e0d;--panel:#151514;--raise:#1c1c1a;--hover:rgba(255,255,255,.04);--ln:rgba(255,255,255,.07);--ln2:rgba(255,255,255,.12);
+  --tx:#ecebe8;--mu:#9a9893;--mu2:#6d6b66;--cl:#ff5a1f;--clbg:rgba(255,90,31,.12);--cl2:#ff8a52;--ok:#4cb782;--wip:#e2a336;--bad:#e5484d}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:13.5px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01"}
+a{color:inherit;text-decoration:none}button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3,p{margin:0}
+h1{font-size:19px;font-weight:600;letter-spacing:-.015em}
+h2{font-size:13.5px;font-weight:600}
+.mu{color:var(--mu)}.mu2{color:var(--mu2)}.sm{font-size:12.5px}
+svg{flex:none}
+.app{display:grid;grid-template-columns:232px 1fr;height:100vh}
+/* sidebar */
+aside{display:flex;flex-direction:column;padding:10px 8px;min-height:0}
+.ws{display:flex;align-items:center;gap:9px;padding:6px 8px 12px;font-weight:600}
+.ws b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--tx);color:var(--bg);font-size:7.5px;letter-spacing:.02em}
+.nv{display:flex;align-items:center;gap:9px;height:30px;padding:0 8px;border-radius:6px;color:var(--mu);cursor:pointer;font-weight:500;white-space:nowrap}
+.nv:hover{background:var(--hover);color:var(--tx)}.nv.on{background:rgba(255,255,255,.07);color:var(--tx)}
+.nv svg{width:16px;height:16px}
+.nv .n{margin-left:auto;font-size:11.5px;color:var(--mu)}
+.nv .n.new{color:var(--tx);background:var(--cl);border-radius:5px;padding:0 6px;line-height:18px;font-weight:600}
+.grp{padding:18px 8px 6px;font-size:12px;color:var(--mu2);font-weight:500}
+.clist{overflow:auto;flex:1;display:grid;gap:1px;align-content:start}
+.clist .nv .nm{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sfoot{display:flex;align-items:center;gap:6px;padding:8px;color:var(--mu2);font-size:12px}
+.sfoot button{margin-left:auto}
+/* main panel */
+.panel{margin:8px 8px 8px 0;background:var(--panel);border:1px solid var(--ln);border-radius:10px;display:flex;flex-direction:column;min-width:0;min-height:0}
+.bar{display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-bottom:1px solid var(--ln);flex:none}
+.crumb{display:flex;align-items:center;gap:6px;color:var(--mu);min-width:0;white-space:nowrap}.crumb b{color:var(--tx);font-weight:500;overflow:hidden;text-overflow:ellipsis}
+.bar .sp{flex:1}
+#barR{display:flex;align-items:center;gap:4px;flex:none}#barR .btn{flex:none}.crumb{overflow:hidden}
+.scroll{overflow:auto;flex:1;min-height:0}
+.wrap{max-width:880px;margin:0 auto;padding:28px 28px 80px}
+/* controls */
+.btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1;gap:6px;height:28px;padding:0 10px;border-radius:6px;border:1px solid var(--ln2);background:var(--raise);font-weight:500;font-size:12.5px;cursor:pointer;white-space:nowrap;color:var(--tx)}
+.btn:hover{border-color:rgba(255,255,255,.2)}.btn:disabled{opacity:.45;cursor:default}
+.btn.q{background:none;border-color:transparent;color:var(--mu)}.btn.q:hover{background:var(--hover);color:var(--tx)}
+.btn.c{background:var(--clbg);border-color:rgba(255,90,31,.28);color:var(--cl2)}.btn.c:hover{background:rgba(255,90,31,.17)}
+.btn.cp{background:var(--cl);border-color:var(--cl);color:#fff}.btn.cp:hover{background:#e0845f}
+.btn svg{width:14px;height:14px}
+.ico{display:grid;place-items:center;width:28px;height:28px;border-radius:6px;border:0;background:none;color:var(--mu);cursor:pointer}.ico:hover{background:var(--hover);color:var(--tx)}
+.ico svg{width:15px;height:15px}
+.av{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:5px;font-size:10.5px;font-weight:600;color:#fff;flex:none}
+.av.lg{width:36px;height:36px;border-radius:8px;font-size:15px}
+.tag{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:20px;padding:2px 7px 0;border-radius:5px;border:1px solid var(--ln2);font-size:11.5px;color:var(--mu);white-space:nowrap;font-weight:500}
+.tag i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.tag.cl{color:var(--cl2);border-color:rgba(255,90,31,.3)}.tag.ok{color:var(--ok)}.tag.wip{color:var(--wip)}
+/* status icons */
+.si{width:14px;height:14px}
+button.sb{border:0;background:none;padding:3px;margin:-3px;border-radius:5px;cursor:pointer;display:grid}button.sb:hover{background:var(--hover)}
+/* composer */
+.cmp{border:1px solid var(--ln2);border-radius:10px;background:var(--raise);padding:12px 12px 10px;transition:border-color .15s}
+.cmp:focus-within{border-color:rgba(255,90,31,.5)}
+.cmp .lab{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--mu);margin-bottom:6px}
+.cmp .lab svg{width:13px;height:13px;color:var(--cl)}
+.cmp textarea{width:100%;border:0;background:none;resize:none;outline:none;font-size:14px;min-height:44px;padding:0;color:var(--tx)}
+.cmp textarea::placeholder{color:var(--mu2)}
+.cmp .ft{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
+.cmp .ft .sp{flex:1}.cmp .ft #asks{margin-left:auto}
+.chip{display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1;gap:6px;height:26px;padding:0 9px;border-radius:999px;border:1px solid var(--ln2);background:none;color:var(--mu);font-size:12px;cursor:pointer;white-space:nowrap}
+.chip:hover{color:var(--tx);border-color:rgba(255,255,255,.22)}.chip:disabled{opacity:.45}
+.chip svg{width:12px;height:12px;color:var(--cl)}
+/* sections and rows */
+.sec{display:flex;align-items:center;gap:8px;margin:30px 0 6px;padding:0 2px}
+.sec h2{font-size:12.5px;color:var(--mu);font-weight:500}.sec .ct{color:var(--mu2);font-size:12px}.sec .sp{flex:1}
+.list{border-top:1px solid var(--ln)}
+.row{display:flex;align-items:center;gap:10px;min-height:42px;padding:8px 6px;border-bottom:1px solid var(--ln);border-radius:0}
+a.row,div.row.lnk{cursor:pointer}a.row:hover,div.row.lnk:hover{background:var(--hover)}
+.row .t{flex:1;min-width:0}.row .t b{font-weight:500}.row .t .s{color:var(--mu);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .tm{color:var(--mu2);font-size:12px;white-space:nowrap}
+.row .act{display:flex;gap:6px}
+.empty{padding:18px 6px;color:var(--mu2);border-bottom:1px solid var(--ln)}
+.stats{display:flex;flex-wrap:wrap;gap:0;margin-top:22px;border:1px solid var(--ln);border-radius:8px}
+.stats div{flex:1;min-width:140px;padding:12px 14px;border-left:1px solid var(--ln)}.stats div:first-child{border-left:0}
+.stats b{display:block;font-size:20px;font-weight:600;letter-spacing:-.02em;margin-top:2px}.stats span{color:var(--mu);font-size:12px}
+/* inbox */
+.msg{padding:16px 6px 18px;border-bottom:1px solid var(--ln)}
+.msg .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.msg .hd b{font-weight:500}
+.msg .qt{white-space:pre-wrap;margin:10px 0 0 28px;padding-left:12px;border-left:2px solid var(--ln2);color:#d4d2cd;max-height:200px;overflow:auto}
+.msg .rd{margin:12px 0 0 28px;padding:10px 12px;border-radius:8px;background:var(--clbg)}
+.msg .rd .lb{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--cl2);font-weight:500}.msg .rd .lb svg{width:12px;height:12px}
+.msg .rd p{white-space:pre-wrap;margin-top:4px}.msg .rd.wait{background:none;border:1px dashed var(--ln2)}.msg .rd.wait p{color:var(--mu)}
+.msg .acts{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 0 28px;align-items:center}
+.msg.done{opacity:.5}
+.seg{display:inline-flex;border:1px solid var(--ln2);border-radius:6px;padding:2px;gap:2px}
+.seg button{display:inline-flex;align-items:center;justify-content:center;line-height:1;border:0;background:none;color:var(--mu);height:22px;padding:0 9px;border-radius:4px;cursor:pointer;font-size:12px;font-weight:500}
+.seg button.on{background:rgba(255,255,255,.09);color:var(--tx)}
+/* client */
+.cgrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;min-height:100%}
+.cmain{padding:26px 28px 80px;min-width:0}
+.rail{border-left:1px solid var(--ln);padding:22px 24px 40px}
+.rail h3{font-size:12px;color:var(--mu2);font-weight:500;margin:0 0 6px}.rg+.rg{margin-top:26px}
+.prop{display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px;align-items:center;min-height:34px;font-size:12.5px}
+.prop>span:first-child{color:var(--mu)}
+.prop .v{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}.prop .v a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tx)}.prop .v a:hover{text-decoration:underline}
+.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin-top:7px;width:100%}
+.steps button{height:5px;border:0;padding:0;border-radius:3px;background:rgba(255,255,255,.1);cursor:pointer}
+.steps button.dn{background:var(--mu)}.steps button.nw{background:var(--cl)}
+.chead{display:flex;align-items:center;gap:12px}
+.chead .m{color:var(--mu);font-size:12.5px;margin-top:2px}
+.tabs{display:flex;gap:2px;margin:26px 0 4px;border-bottom:1px solid var(--ln);overflow-x:auto}
+.tabs button{display:inline-flex;align-items:center;justify-content:center;height:34px;border:0;background:none;color:var(--mu);padding:0 10px;cursor:pointer;font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tabs button:hover{color:var(--tx)}.tabs button.on{color:var(--tx);border-color:var(--tx)}
+.tabs .n{color:var(--mu2);margin-left:5px;font-size:12px}
+.rhd{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:22px 0 4px;padding:0 6px}.rhd>*{white-space:nowrap}
+.rhd b{font-weight:500}.rhd .sp{flex:1}
+.it .t .nt{color:var(--mu);font-size:12.5px}
+.tl{display:grid;grid-template-columns:62px 1fr;gap:10px;padding:9px 6px;border-bottom:1px solid var(--ln)}
+.tl .d{color:var(--mu2);font-size:12px;padding-top:1px}
+.chk{display:flex;align-items:center;gap:10px;min-height:38px;padding:6px;border-bottom:1px solid var(--ln);cursor:pointer}
+.chk input{width:15px;height:15px;accent-color:var(--ok);flex:none;margin:0}
+.chk>span:not(.tag){flex:1}.chk.ok>span:not(.tag){color:var(--mu)}
+.viewer{display:flex;justify-content:center;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:18px;margin-top:14px}
+.viewer iframe{border:0;background:#0c0c0b;border-radius:8px;box-shadow:0 0 0 1px var(--ln2),0 20px 50px rgba(0,0,0,.45)}
+.fld{display:grid;gap:5px;font-size:12px;color:var(--mu)}
+.fld input,.fld textarea{width:100%;background:var(--bg);border:1px solid var(--ln2);border-radius:6px;padding:7px 9px;font-size:13px;color:var(--tx);color-scheme:dark}
+.fld textarea{min-height:76px;resize:vertical}
+.fld input:focus,.fld textarea:focus{outline:none;border-color:rgba(255,90,31,.6)}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tg{display:flex;align-items:center;gap:8px}.tg input{accent-color:var(--cl)}
+.note{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid rgba(255,90,31,.3);background:var(--clbg);border-radius:8px;margin-bottom:14px}.note span{flex:1}
+.toast{position:fixed;bottom:18px;right:18px;z-index:40;background:var(--raise);border:1px solid var(--ln2);border-radius:8px;padding:10px 14px;max-width:380px;box-shadow:0 16px 40px rgba(0,0,0,.5);transition:opacity .2s}
+.hide{display:none!important}
+.cmode{margin:-2px 0 10px}
+.pick{display:flex;align-items:center;gap:8px;color:var(--mu);font-size:12.5px}.pick select{background:var(--bg);border:1px solid var(--ln2);border-radius:6px;height:28px;padding:0 8px;color:var(--tx);color-scheme:dark;font-size:12.5px}
+.brd{display:grid;grid-template-columns:auto minmax(120px,1.1fr) minmax(150px,1fr) minmax(0,1.6fr) 56px;gap:14px}
+.bn{min-width:0}.bn b{font-weight:500}.bn .s{font-size:12px}
+.bs{display:grid;gap:5px;min-width:0}.bsl{display:flex;gap:6px;font-size:12.5px;white-space:nowrap}.bsl .mu2{margin-left:auto}
+.bs .steps{margin:0}.bs .steps i{height:4px;border-radius:3px;background:rgba(255,255,255,.1)}.bs .steps i.dn{background:var(--mu)}.bs .steps i.nw{background:var(--cl)}
+.bx2{display:flex;align-items:center;gap:8px;min-width:0;font-size:12.5px}.bx2 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brd .tm{text-align:right}
+.draft{margin:12px 0 0 28px;border:1px solid var(--ln2);border-radius:8px;padding:10px 12px}.draft .lb{font-size:12px;color:var(--mu);font-weight:500}
+.draft pre{white-space:pre-wrap;font:inherit;margin:6px 0 0;max-height:320px;overflow:auto}
+.orig{margin:10px 0 0 28px;color:var(--mu)}.orig summary{cursor:pointer;font-size:12.5px}.orig .qt{margin-left:0}
+/* Inter sits its capitals ~1px high in a line-height:1 box: nudge labels down so they're optically centred (measured, 8 Dec) */
+.btn,.seg button{padding-top:2px}
+.menu,.scrim,.mhead{display:none}
+@media(max-width:1060px){.cgrid{grid-template-columns:1fr}.rail{border-left:0;border-top:1px solid var(--ln);order:-1;display:grid;grid-template-columns:1fr 1fr;gap:26px 40px}.rg+.rg{margin-top:0}}
+@media(max-width:820px){
+  .app{grid-template-columns:1fr;height:auto;min-height:100vh}
+  aside{position:fixed;inset:0 auto 0 0;width:260px;z-index:30;background:var(--bg);border-right:1px solid var(--ln);transform:translateX(-100%);transition:transform .2s}
+  body.nav-open aside{transform:none}body.nav-open .scrim{display:block}
+  .scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:29}
+  .menu{display:grid}
+  .panel{margin:0;border-radius:0;border:0;min-height:100vh}
+  .scroll{overflow:visible}
+  .wrap,.cmain{padding:20px 16px 60px}
+  .rail{grid-template-columns:1fr;gap:22px;padding:16px 16px 24px}
+  .row{flex-wrap:wrap}.row .t{flex-basis:60%}
+  .msg .qt,.msg .rd,.msg .acts,.draft,.orig{margin-left:0}
+  .f2{grid-template-columns:1fr}
+  #barR [data-opendir]{display:none}
+  .brd{grid-template-columns:auto 1fr;gap:6px 12px}.brd .bs,.brd .bx2{grid-column:2}.brd .tm,.lu{display:none}.bx2 span{white-space:normal}
+  .stats{display:grid;grid-template-columns:1fr 1fr}.stats div{min-width:0}.stats div:nth-child(3){border-left:0}.stats div:nth-child(n+3){border-top:1px solid var(--ln)}
+  .cmain>.chead{display:none}.mhead{display:flex!important;padding:20px 16px 4px}
+}
+/* ---------- portal skin (9 Dec 2026): same look as the client portal, BGG orange ---------- */
+:root{--bg:#0c0c0b;--panel:#121211;--raise:#1d1d1a;--hover:rgba(244,242,236,.05);--ln:rgba(244,242,236,.08);--ln2:rgba(244,242,236,.14);--tx:#f4f2ec;--mu:rgba(244,242,236,.62);--mu2:rgba(244,242,236,.42)}
+body{font-family:Geist,system-ui,sans-serif;font-size:14px;font-feature-settings:normal;
+  background:radial-gradient(900px 620px at 100% -12%,rgba(255,90,31,.2),transparent 62%),radial-gradient(760px 520px at -12% 112%,rgba(196,40,10,.16),transparent 62%),var(--bg);background-attachment:fixed}
+h1{font-family:'Bricolage Grotesque',Geist,sans-serif;font-weight:800;font-size:clamp(28px,3.2vw,38px);line-height:1.02;letter-spacing:-.04em}
+h2{font-family:'Bricolage Grotesque',Geist,sans-serif;font-weight:700;font-size:16px;letter-spacing:-.015em}
+.ws{font-size:15px;font-weight:700}.ws b{width:30px;height:30px;font-size:9px}
+.nv{border-radius:999px;height:34px;padding:0 12px}.nv.on{background:rgba(244,242,236,.09)}
+.grp{font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--mu2)}
+.panel{background:linear-gradient(180deg,rgba(244,242,236,.04),rgba(244,242,236,.012)) ,rgba(12,12,11,.6);border-radius:22px;backdrop-filter:blur(10px)}
+.bar{height:56px;padding:0 20px}.crumb b{font-weight:600}
+.btn{border-radius:999px;height:34px;padding:0 16px;font-size:13.5px;font-weight:600}
+.btn.cp{background:#ff5a1f;border-color:#ff5a1f;box-shadow:0 8px 26px rgba(255,90,31,.38)}.btn.cp:hover{background:#ff6d38}
+.btn.c{border-radius:999px}
+.ico{border-radius:999px}
+.tag{border-radius:999px;padding:2px 9px 0;font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.03em}
+.cmp{border-radius:20px;background:linear-gradient(180deg,rgba(244,242,236,.045),rgba(244,242,236,.015))}
+.chip{border-radius:999px}
+.stats{border-radius:18px}
+.seg{border-radius:999px;padding:2px}.seg button{border-radius:999px}
+.viewer{border-radius:20px}.viewer iframe{border-radius:14px}
+.fld input,.fld textarea{border-radius:14px}
+.note,.toast{border-radius:16px}
+.draft,.msg .rd{border-radius:14px}
+.av{border-radius:999px}.av.lg{border-radius:999px}
+.online .sfoot{flex-wrap:wrap}
+.rhd{font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--mu2)}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside id="side">
+    <div class="ws"><b>BGG</b>BGG Studio</div>
+    <a class="nv" data-go="today" id="n-today"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="2" width="12" height="12" rx="3"/><path d="M5 8.5l2 2 4-4.5"/></svg>Home</a>
+    <a class="nv" data-go="inbox" id="n-inbox"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M2 9.5l1.6-6A1 1 0 0 1 4.6 3h6.8a1 1 0 0 1 1 .5L14 9.5V13a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"/><path d="M2 9.5h3.5l1 1.5h3l1-1.5H14"/></svg>Inbox<span class="n" id="inbox-n"></span></a>
+    <div class="grp">Clients</div>
+    <div class="clist" id="clist"></div>
+    <div class="sfoot"><span id="synced">Not checked yet</span><button class="ico" id="sync" title="Check the portal for new messages" aria-label="Check the portal for new messages"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M13.5 8A5.5 5.5 0 1 1 11.6 3.8"/><path d="M13.5 2.5v3h-3"/></svg></button></div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <section class="panel">
+    <div class="bar"><button class="ico menu" id="menu" aria-label="Open menu"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11"/></svg></button><div class="crumb" id="crumb"></div><span class="sp"></span><span id="barR"></span></div>
+    <div class="scroll" id="main"></div>
+  </section>
+</div>
+<div class="toast hide" id="toast" role="status"></div>
+<script>
+(function(){
+"use strict";
+var S=null,VIEW={mode:"email",page:"today",file:null,tab:"activity",dev:"laptop",filter:"new"};
+var $=function(s,r){return(r||document).querySelector(s)},$$=function(s,r){return[].slice.call((r||document).querySelectorAll(s))};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+var SPARK='<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1.8l1.5 4.7 4.7 1.5-4.7 1.5L8 14.2 6.5 9.5 1.8 8l4.7-1.5z"/></svg>';
+var EXT='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 3.5H3.5v9h9V10M9 3h4v4M13 3L7.5 8.5"/></svg>';
+var ICON={queued:'<svg class="si" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="#7d7b76" stroke-width="1.5" stroke-dasharray="2.2 2"/></svg>',
+  doing:'<svg class="si" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="#e2a336" stroke-width="1.5"/><path d="M7 3.5a3.5 3.5 0 0 1 0 7z" fill="#e2a336"/></svg>',
+  done:'<svg class="si" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6.5" fill="#4cb782"/><path d="M4.4 7.2l1.8 1.8 3.5-3.8" fill="none" stroke="#151514" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
+var STATE={ben:'<svg class="si" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="#ff5a1f" stroke-width="1.5"/><path d="M7 3.5a3.5 3.5 0 0 1 0 7z" fill="#ff5a1f"/></svg>',
+  them:'<svg class="si" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="#7d7b76" stroke-width="1.5" stroke-dasharray="2.2 2"/></svg>',
+  live:ICON.done,test:'<svg class="si" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5.5" fill="none" stroke="#6d6b66" stroke-width="1.5"/></svg>'};
+var COLORS=["#b5654a","#6b5fb5","#3f8f68","#3f6fb5","#a8527a","#9a7a35"];
+var PLAN={onepage:["One Page",1],basic:["Starter",2],standard:["Growth",3],premium:["Premium",5]};
+var GOLIVE=[["approve","you","Approve the final version in writing"],["domain","you","Domain access (invite Ben as a user)"],["email","me","Email security settings (DKIM and DMARC)"],["pay","you","Payment account connected (shop)","shop"],["check","me","Final check on phone, tablet and laptop"],["switch","me","Switch the web address to the new site"],["https","me","Secure padlock (HTTPS) issued"],["test","you","Client tries it like a customer"],["balance","you","Final balance paid"],["care","you","Care plan (optional)"],["review","you","Honest review (optional, never rewarded)"]];
+var OPTIONAL=["care","review"];
+var CHECK=[["logo","Logo"],["photos","Photos"],["words","Words for each page"],["details","Prices, hours, service area"],["reviews","Reviews"],["domain","Domain access"],["gbp","Google Business Profile invite"],["socials","Social media links"],["enquiries","Where enquiries go"]];
+
+function api(path,body){return fetch(path,{method:body?"POST":"GET",headers:{"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined}).then(function(r){return r.json()})}
+function load(){return api("/api/state").then(function(d){S=d;render()})}
+/* ---------- online mode: bggwebsitedesign.com/portal/studio/ ----------
+   Same Studio. Data comes from Ben's encrypted owner file (made on the PC by owner_portal.py).
+   Nothing can be changed from here directly, so every button copies a complete instruction for Claude instead. */
+var ONLINE=!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)||/[?&]online/.test(location.search);
+if(ONLINE){(function(){
+  var enc=new TextEncoder(),OWN=null;
+  function b64(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+  function hex(buf){return[].map.call(new Uint8Array(buf),function(x){return("0"+x.toString(16)).slice(-2)}).join("")}
+  function creds(){var k=["bgg-owner","bgg-portal"];for(var i=0;i<k.length;i++){try{var v=JSON.parse(sessionStorage.getItem(k[i])||localStorage.getItem(k[i])||"null");if(v)return v}catch(e){}}return null}
+  function out(){location.replace("/portal/")}
+  async function openData(){var n=creds();if(!n){out();return new Promise(function(){})}
+    var id=hex(await crypto.subtle.digest("SHA-256",enc.encode("bgg-id|"+n[0]+"|"+n[1]))).slice(0,24);
+    var r=await fetch("/portal/d/"+id+".json",{cache:"no-store"});if(!r.ok){out();return new Promise(function(){})}
+    var salt=new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode("bgg-salt|"+n[0]))).slice(0,16);
+    var base=await crypto.subtle.importKey("raw",enc.encode(n[1]),"PBKDF2",false,["deriveKey"]);
+    var key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:salt,iterations:210000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+    var o=await r.json(),d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(o.iv)},key,b64(o.ct))));
+    if(!d.owner){out();return new Promise(function(){})}
+    try{sessionStorage.setItem("bgg-owner",JSON.stringify(n))}catch(e){}
+    OWN=d;return d}
+  function CL(f){return(OWN.clients.filter(function(c){return c._file===f})[0])||{}}
+  function fmt(t,x){return String(t).replace(/\{(\w+)\}/g,function(m,k){return x[k]!=null?x[k]:m})}
+  var HEAD="Sent from Ben's online BGG Studio (bggwebsitedesign.com/portal). Load the bgg-studio skill, then do this.";
+  function task(b,msg){var c=b.file?CL(b.file):{},a=OWN.actions[b.action]||OWN.actions.ask,first=(c.client_name||"").split(" ")[0];
+    var x={business:c.business||"the client",first:first||"the client",extra:b.extra||"",item_id:b.item_id||"",client_json:b.file?OWN.clients_dir+"\\"+b.file:"",client_file:b.file||"",kit:OWN.kit};
+    var it=msg||(b.item_id?OWN.inbox.filter(function(i){return i.id===b.item_id})[0]:null);
+    var p=[HEAD,"","# "+a[0]+(c.business?": "+c.business:""),"","## Do this",fmt(a[1],x)];
+    if(b.extra&&b.action!=="ask")p.push("","## Ben's extra note",b.extra);
+    if(it)p.push("","## The client's message"+(it.id?" (inbox item "+it.id+")":""),"",it.text||"");
+    if(b.items&&b.items.length)p.push("","## The changes",b.items.map(function(t){return"- "+t}).join("\n"));
+    if(b.file)p.push("","## Where the project is",OWN.summaries[b.file]||"","","Client file: "+x.client_json);
+    p.push("","## "+fmt(OWN.rules,x));return p.join("\n")}
+  function ask(text){handed(HEAD+"\n\n"+text);return new Promise(function(){})}
+  function item(id){var i=OWN.inbox.filter(function(x){return x.id===id})[0]||{};return"inbox item "+id+(i.business?" ("+i.business+": "+(i.title||"")+")":"")}
+  api=function(path,body){var q=path.split("?file=")[1],f=q?decodeURIComponent(q):"";
+    if(path==="/api/state")return(OWN?Promise.resolve(OWN):openData()).then(function(d){return JSON.parse(JSON.stringify(d))});
+    if(path==="/api/claude")return Promise.resolve({prompt:task(body)});
+    if(path==="/api/sync")return Promise.resolve({new:0,error:body?"New portal messages are checked from your PC. Claude picks them up there.":null});
+    if(path.indexOf("/api/open")===0){toast("Folders only open on your PC.");return new Promise(function(){})}
+    if(path==="/api/inbox"){
+      if(body.add){var c=CL(body.file||"");return Promise.resolve({prompt:task({action:"handle",file:body.file||""},{text:"(Ben pasted this email into the online Studio. Add it to the inbox first with admin_server.py --add"+(body.file?"":", working out which client it's from")+".)\n\n"+body.text})})}
+      if(body.revert)return ask("Revert the portal changes for "+item(body.id)+": restore its snapshot, rebuild and publish (no redeploy). Then tell Ben it's done.");
+      if(body.add_round)return ask("Add "+item(body.id)+" to the client's portal as a new round of changes, then rebuild and publish.");
+      if(body.status)return ask("Set "+item(body.id)+" to status \""+body.status+"\""+(body.status==="done"?" (Ben has sent the email)":"")+", then refresh the owner Studio (owner_portal.py --publish).")}
+    if(path.indexOf("/api/client")===0)return ask("Update the client file "+OWN.clients_dir+"\\"+f+" with these fields:\n"+JSON.stringify(body.patch,null,2)+"\nThen rebuild and publish their portal (no redeploy).");
+    if(path.indexOf("/api/rebuild")===0)return ask("Rebuild and publish the portal for "+OWN.clients_dir+"\\"+f+" (no redeploy).");
+    return new Promise(function(){})};
+  document.addEventListener("DOMContentLoaded",function(){document.documentElement.classList.add("online");var sf=document.querySelector(".sfoot");
+    if(sf){var b=document.createElement("button");b.className="btn q";b.textContent="Log out";b.onclick=function(){try{["bgg-owner","bgg-portal"].forEach(function(k){sessionStorage.removeItem(k);localStorage.removeItem(k)})}catch(e){}out()};sf.appendChild(b)}})
+})()}
+function toast(t,ms){var e=$("#toast");e.innerHTML=t;e.classList.remove("hide");clearTimeout(e._t);e._t=setTimeout(function(){e.classList.add("hide")},ms||4500)}
+function ago(iso){if(!iso)return"never";var s=(Date.now()-new Date(iso))/1000;if(s<60)return"just now";if(s<3600)return Math.round(s/60)+" min ago";if(s<86400)return Math.round(s/3600)+"h ago";return Math.round(s/86400)+"d ago"}
+function C(f){return S.clients.filter(function(c){return c._file===f})[0]}
+function col(c){var h=0;(c.business||"").split("").forEach(function(ch){h=(h*31+ch.charCodeAt(0))|0});return COLORS[Math.abs(h)%COLORS.length]}
+function av(c,cls){return'<span class="av '+(cls||"")+'" style="background:'+col(c)+'">'+esc((c.business||"?")[0])+"</span>"}
+function first(c){return(c.client_name||"the client").split(" ")[0]}
+function stg(c){return Math.max(1,Math.min(6,+c.stage||1))}
+function openChanges(c){var o=[];(c.rounds||[]).forEach(function(r){(r.items||[]).forEach(function(it,i){if(it.status!=="done")o.push({r:r,i:i,it:it})})});return o}
+function onBen(c){var w=(c.waiting_on||"").toLowerCase();if(stg(c)>=6&&!openChanges(c).length)return false;return!w||/ben|me \(/.test(w)}
+function goList(c){var d=c.golive_done||[];return GOLIVE.filter(function(g){return g[3]!=="shop"||c.has_shop}).map(function(g){return{key:g[0],who:g[1],text:g[2],ok:d.indexOf(g[0])>-1,opt:OPTIONAL.indexOf(g[0])>-1}})}
+function clientOwes(c){return goList(c).filter(function(g){return!g.ok&&g.who==="you"&&!g.opt})}
+function state(c){return c._test?"test":stg(c)>=6&&!onBen(c)?"live":onBen(c)?"ben":"them"}
+function newItems(f){return S.inbox.filter(function(i){return i.status==="new"&&(!f||i.client_file===f)})}
+function lastUpdate(c){var u=c.updates||[];return u.length?u[u.length-1].date:"none yet"}
+function dirty(c){return c._edited&&(!c._built||new Date(c._edited)>new Date(c._built))}
+function today(){return new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short"})}
+function sp(t){return'<span class="l">'+t+"</span>"}
+
+/* ---------- Claude ---------- */
+function copy(t){if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t).catch(function(){fallback(t)});fallback(t);return Promise.resolve()}
+function fallback(t){var a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(e){}a.remove()}
+function handed(prompt){copy(prompt).then(function(){toast("<b>Copied.</b> <span class=mu>Paste it into Claude (Ctrl+V, then Enter). Claude does the work, updates the portal and drafts the email for your OK.</span>",8000)})}
+function claude(action,file,extra,more){var b={action:action,file:file,extra:extra||""};if(more)for(var k in more)b[k]=more[k];
+  return api("/api/claude",b).then(function(r){handed(r.prompt);load()})}
+function changeList(c){return openChanges(c).map(function(o){return"Round "+o.r.n+": "+o.it.text})}
+
+/* ---------- shell ---------- */
+function side(){var n=newItems().length,e=$("#inbox-n");e.textContent=n||"";e.className="n"+(n?" new":"");
+  $("#n-today").classList.toggle("on",VIEW.page==="today");$("#n-inbox").classList.toggle("on",VIEW.page==="inbox");
+  var order={ben:0,them:1,live:2,test:3};
+  $("#clist").innerHTML=S.clients.slice().sort(function(a,b){return order[state(a)]-order[state(b)]}).map(function(c){var ni=newItems(c._file).length;
+    return'<a class="nv'+(VIEW.page==="client"&&VIEW.file===c._file?" on":"")+'" href="#c/'+encodeURIComponent(c._file)+'/activity" title="'+esc({ben:"On you",them:"Waiting on "+first(c),live:"Live",test:"Test login"}[state(c)])+'">'+STATE[state(c)]+'<span class="nm">'+esc(c.business)+"</span>"+(ni?'<span class="n new">'+ni+"</span>":"")+"</a>"}).join("");
+  var sy=S.sync||{};$("#synced").textContent="Checked "+ago(sy.last)}
+function crumb(parts,right){$("#crumb").innerHTML=parts.map(function(p,i){return i===parts.length-1?"<b>"+p+"</b>":'<span>'+p+'</span><span class="mu2">/</span>'}).join("");$("#barR").innerHTML=right||""}
+$$("[data-go]").forEach(function(a){a.onclick=function(){VIEW.page=a.dataset.go;go()}});
+$("#menu").onclick=function(){document.body.classList.add("nav-open")};
+$("#scrim").onclick=function(){document.body.classList.remove("nav-open")};
+
+/* ---------- messages ---------- */
+function msgCard(i){var c=i.client_file?C(i.client_file):null,isChg=i.type==="Change request"||(i.type==="Email"&&/change|could you|can you|please/i.test(i.text||""));
+  var tg=i.type==="Change request"?"cl":i.type==="Approval"?"ok":"";
+  if(i.claude_did||i.email_draft)return reviewCard(i,c);
+  var read=i.claude_note?'<div class="rd"><div class="lb">'+SPARK+"Claude’s read</div><p>"+esc(i.claude_note)+"</p>"+(i.suggested?'<p style="margin-top:6px"><b>Suggested:</b> '+esc(i.suggested)+"</p>":"")+"</div>"
+    :'<div class="rd wait"><p>'+(i.status==="with-claude"?"Handed to Claude "+ago(i.claude_at)+". Its changes and email draft appear here when it’s done.":"Not started. Press the button and paste into Claude.")+"</p></div>";
+  var b=[];
+  if(i.status!=="done"){
+    if(i.type==="Approval")b.push('<button class="btn cp" data-ai="golive" data-id="'+i.id+'">'+SPARK+"Start go-live + draft email</button>");
+    else if(i.type==="Project brief")b.push('<button class="btn cp" data-ai="ask" data-extra="Read this project brief and plan the build: pages, structure, what content is still missing, and the first-version plan. Write it into the project folder, update their portal (brief_done, an update), and draft Ben a reply email to approve." data-id="'+i.id+'">'+SPARK+"Plan the build + draft email</button>");
+    else b.push('<button class="btn cp" data-ai="handle" data-id="'+i.id+'">'+SPARK+"Do it + draft the email</button>");
+    b.push('<button class="btn q" data-done="'+i.id+'">Mark done</button>')}
+  else b.push('<button class="btn q" data-undo="'+i.id+'">Move back to to-do</button>');
+  return'<div class="msg'+(i.status==="done"?" done":"")+'"><div class="hd">'+(c?av(c):'<span class="av" style="background:#555">?</span>')+"<b>"+esc(c?c.business:i.business||"Unknown")+'</b><span class="tag '+tg+'">'+esc(i.type)+"</span>"+(i.title?'<span class="mu">'+esc(i.title)+"</span>":"")+'<span class="mu2 sm" style="margin-left:auto">'+(i.source==="email"?"Email":"Portal")+" · "+ago(i.received)+"</span></div>"+
+    '<div class="qt">'+esc(i.text)+"</div>"+read+'<div class="acts">'+b.join("")+(i.round_added?'<span class="mu sm">Added as round '+i.round_added+"</span>":"")+"</div></div>"}
+function reviewCard(i,c){var rv=i.reverted_at;
+  return'<div class="msg'+(i.status==="done"?" done":"")+'"><div class="hd">'+(c?av(c):"")+"<b>"+esc(c?c.business:i.business||"Unknown")+'</b><span class="tag '+(i.status==="done"?"ok":"cl")+'">'+(i.status==="done"?"Done":"Waiting for your OK")+"</span>"+(i.title?'<span class="mu">'+esc(i.title)+"</span>":"")+'<span class="mu2 sm" style="margin-left:auto">'+ago(i.done_at||i.received)+"</span></div>"+
+    '<details class="orig"><summary>Their message</summary><div class="qt">'+esc(i.text)+"</div></details>"+
+    '<div class="rd"><div class="lb">'+SPARK+"What Claude changed</div><p>"+esc(i.claude_did||"(nothing logged)")+"</p>"+(rv?'<p class="mu" style="margin-top:6px">Portal reverted '+ago(rv)+".</p>":"")+"</div>"+
+    (i.email_draft?'<div class="draft"><div class="lb">Email draft, from you to '+esc(c?first(c):"them")+'</div><pre>'+esc(i.email_draft)+"</pre></div>":"")+
+    '<div class="acts">'+(i.email_draft?'<button class="btn cp" data-copy="'+i.id+'">Copy email</button>':"")+
+    (i.status!=="done"?'<button class="btn" data-done="'+i.id+'">I’ve sent it, mark done</button>':'<button class="btn q" data-undo="'+i.id+'">Back to to-do</button>')+
+    (i.snapshot&&!rv?'<button class="btn q" data-revert="'+i.id+'">Revert portal changes</button>':"")+"</div></div>"}
+function bindMsgs(){
+  $$("[data-copy]").forEach(function(b){b.onclick=function(){var i=S.inbox.filter(function(x){return x.id===b.dataset.copy})[0];copy(i.email_draft).then(function(){toast("<b>Email copied.</b> <span class=mu>Paste it into Gmail and send it.</span>")})}});
+  $$("[data-revert]").forEach(function(b){b.onclick=function(){if(!confirm("Put their portal back to how it was before Claude's changes? (Website changes are not undone.)"))return;b.disabled=true;
+    api("/api/inbox",{id:b.dataset.revert,revert:true}).then(function(r){toast(r.ok?"<b>Reverted.</b> <span class=mu>Their portal is back to how it was.</span>":"Revert failed: "+esc(r.log),7000);load()})}});
+  $$("[data-ai]").forEach(function(b){b.onclick=function(){var i=S.inbox.filter(function(x){return x.id===b.dataset.id})[0]||{};
+    var items=b.dataset.ai==="complete"?(i.text||"").split(/\n+/).map(function(t){return t.replace(/^\s*(\d+[.)]|[-*•])\s*/,"").trim()}).filter(function(t){return t.length>2}):null;
+    b.disabled=true;claude(b.dataset.ai,i.client_file||VIEW.file,b.dataset.extra||"",{item_id:b.dataset.id,items:items})}});
+  $$("[data-done]").forEach(function(b){b.onclick=function(){api("/api/inbox",{id:b.dataset.done,status:"done"}).then(load)}});
+  $$("[data-undo]").forEach(function(b){b.onclick=function(){api("/api/inbox",{id:b.dataset.undo,status:"new"}).then(load)}});
+  $$("[data-round]").forEach(function(b){b.onclick=function(){api("/api/inbox",{id:b.dataset.round,add_round:true}).then(function(r){toast(r.error||"Added as round "+r.round+" ("+r.items+" changes). Publish to show the client.");load()})}})}
+
+/* ---------- composer ---------- */
+function composer(ph,chips,file){return'<div class="cmp"><div class="lab">'+SPARK+(file?"Claude · full access to "+esc(C(file).business):"Claude")+'</div><textarea id="askt" rows="2" placeholder="'+esc(ph)+'"></textarea><div class="ft">'+
+  chips.map(function(ch){return'<button class="chip" data-chip="'+ch[0]+'" data-f="'+esc(ch[2]||file||"")+'">'+SPARK+esc(ch[1])+"</button>"}).join("")+'<span class="sp"></span><button class="btn cp" id="asks">Send</button></div></div>'}
+function bindComposer(file){var as=$("#asks"),at=$("#askt");if(!as)return;
+  as.onclick=function(){var t=at.value.trim();if(!t){at.focus();return}as.disabled=true;claude("ask",file||"",t)};
+  at.onkeydown=function(e){if(e.key==="Enter"&&(e.metaKey||e.ctrlKey))as.click()};
+  $$("[data-chip]").forEach(function(b){b.onclick=function(){var a=b.dataset.chip,f=b.dataset.f;b.disabled=true;
+    if(a==="sync"){syncNow(b);return}
+    claude(a,f,"",a==="complete"&&f?{items:changeList(C(f))}:null)}})}
+
+/* ---------- Home: Ben's two jobs. 1) hand Claude a client email  2) glance at where every client is ---------- */
+function nextThing(c){var oc=openChanges(c),s=stg(c),ow=clientOwes(c);
+  if(newItems(c._file).length)return["New message to read","ben"];
+  if(oc.length)return[oc.length+" change"+(oc.length>1?"s":"")+" to make","ben"];
+  if(s>=5&&ow.length&&!onBen(c))return["Waiting for "+ow.map(function(g){return g.text.toLowerCase()}).join(", "),"them"];
+  if(c.next_for_you&&!onBen(c))return["Waiting: "+c.next_for_you,"them"];
+  if(s>=6)return["Live. Nothing to do","live"];
+  return[onBen(c)?"Next step on the build":"Waiting on "+first(c),onBen(c)?"ben":"them"]}
+function guessClient(t){t=(t||"").toLowerCase();var hit=S.clients.filter(function(c){return[c.client_email,c.business,c.client_name].some(function(k){return k&&t.indexOf(String(k).toLowerCase())>-1})});
+  if(!hit.length)hit=S.clients.filter(function(c){var f=first(c).toLowerCase();return f.length>2&&new RegExp("\\b"+f+"\\b").test(t)});return hit.length===1?hit[0]._file:""}
+function pToday(){var rev=S.inbox.filter(function(i){return i.status==="review"}),ni=newItems(),cl=S.clients.slice().sort(function(a,b){var o={ben:0,them:1,live:2,test:3};return o[state(a)]-o[state(b)]});
+  crumb(["Home"]);
+  var hr=new Date().getHours(),hi=hr<12?"Good morning":hr<18?"Good afternoon":"Good evening",onme=cl.filter(function(c){return!c._test&&nextThing(c)[1]==="ben"}).length;
+  var em=VIEW.mode!=="ask";
+  var box='<div class="cmp"><div class="cmode"><div class="seg" id="mseg"><button data-m="email" class="'+(em?"on":"")+'">Paste a client email</button><button data-m="ask" class="'+(em?"":"on")+'">Ask Claude</button></div></div>'+
+    '<textarea id="askt" rows="'+(em?5:2)+'" placeholder="'+(em?"Paste the whole email here. Claude works out who it’s from, what they want, and what to do.":"Ask Claude to do anything… e.g. “Add Laura’s new menopause guide to her resources page”")+'"></textarea><div class="ft">'+
+    (em?'<label class="pick">From<select id="emc"><option value="">Work it out</option>'+S.clients.map(function(c){return'<option value="'+esc(c._file)+'">'+esc(c.business)+"</option>"}).join("")+"</select></label>":"")+
+    '<span class="sp"></span><button class="btn cp" id="asks">'+SPARK+(em?"Copy for Claude":"Copy for Claude")+"</button></div></div>";
+  var newl=ni.map(function(i){var c=C(i.client_file)||{business:i.business||"Unknown"};return'<a class="row" href="#inbox">'+STATE.ben+av(c)+'<span class="t"><b>'+esc(c.business)+'</b> <span class="mu">sent '+esc(i.type==="Email"?"an email":"a "+i.type.toLowerCase())+'</span><div class="s">'+esc(i.claude_note?"Claude: "+i.claude_note:(i.text||"").replace(/\s+/g," ").slice(0,160))+'</div></span><span class="tm">'+ago(i.received)+"</span></a>"}).join("");
+  var board=cl.map(function(c){var s=stg(c),nt=nextThing(c);
+    return'<a class="row brd" href="#c/'+encodeURIComponent(c._file)+'/activity">'+av(c)+'<span class="bn"><b>'+esc(c.business)+"</b>"+(c._test?' <span class="tag">Test</span>':"")+'<div class="s mu">'+esc(c.client_name||"")+'</div></span><span class="bs"><span class="bsl">'+esc(S.stages[s-1])+'<span class="mu2">'+s+'/6</span></span><span class="steps">'+S.stages.map(function(t,k){return'<i class="'+(k+1<s?"dn":k+1===s?"nw":"")+'"></i>'}).join("")+'</span></span><span class="bx2">'+STATE[nt[1]==="live"?"live":nt[1]]+'<span>'+esc(nt[0])+'</span></span><span class="tm">'+esc(lastUpdate(c))+"</span></a>"}).join("");
+  return'<div class="wrap"><h1>'+hi+', Ben</h1><p class="mu" style="margin-top:3px">'+(rev.length+ni.length+onme?(rev.length?rev.length+" email"+(rev.length>1?"s":"")+" waiting for your OK. ":"")+(ni.length?ni.length+" new from clients. ":"")+(onme?onme+" client"+(onme>1?"s":"")+" waiting on us. Claude has it.":""):"Nothing needs you right now.")+"</p>"+
+  '<div style="margin-top:20px">'+box+"</div>"+
+  (rev.length?'<div class="sec"><h2>Waiting for your OK</h2><span class="ct">'+rev.length+'</span></div><div class="list">'+rev.map(function(i){var c=C(i.client_file)||{business:i.business||"Unknown"};return'<a class="row" href="#inbox">'+STATE.ben+av(c)+'<span class="t"><b>'+esc(c.business)+'</b> <span class="mu">· email draft ready, changes made</span><div class="s">'+esc(i.claude_did||"")+'</div></span><span class="tm">'+ago(i.done_at)+"</span></a>"}).join("")+"</div>":"")+
+  (ni.length?'<div class="sec"><h2>New from clients</h2><span class="ct">'+ni.length+'</span></div><div class="list">'+newl+"</div>":"")+
+  '<div class="sec"><h2>Where everything is</h2><span class="ct">'+cl.length+'</span><span class="sp"></span><span class="mu2 sm lu">Last update</span></div><div class="list">'+board+"</div></div>"}
+function bindToday(){$$("#mseg button").forEach(function(b){b.onclick=function(){VIEW.mode=b.dataset.m;render();$("#askt").focus()}});
+  var at=$("#askt"),as=$("#asks"),sel=$("#emc");
+  if(sel)at.oninput=function(){var g=guessClient(at.value);if(g&&!sel._touched)sel.value=g};if(sel)sel.onchange=function(){sel._touched=1};
+  at.onkeydown=function(e){if(e.key==="Enter"&&(e.metaKey||e.ctrlKey))as.click()};
+  as.onclick=function(){var t=at.value.trim();if(!t){at.focus();return}as.disabled=true;
+    if(VIEW.mode==="ask")return claude("ask","",t);
+    api("/api/inbox",{add:true,read:true,file:sel.value||guessClient(t),text:t}).then(function(r){handed(r.prompt);load()})}}
+
+/* ---------- Inbox ---------- */
+function pInbox(){var list=S.inbox.filter(function(i){return VIEW.filter==="all"||i.status!=="done"});
+  crumb(["Inbox"],'<div class="seg" id="flt"><button data-f="new" class="'+(VIEW.filter==="new"?"on":"")+'">To do</button><button data-f="all" class="'+(VIEW.filter==="all"?"on":"")+'">All</button></div>');
+  return'<div class="wrap"><h1>Inbox</h1><p class="mu" style="margin-top:3px">Everything clients send. Claude makes the changes, updates their portal and drafts your reply. You OK the email and send it.</p><div class="list" style="margin-top:18px">'+
+  (list.map(msgCard).join("")||'<div class="empty">Nothing to do. New client messages land here the moment they’re sent.</div>')+"</div></div>"}
+
+/* ---------- Client ---------- */
+function pClient(){var c=C(VIEW.file);if(!c){VIEW.page="today";return pToday()}
+  var s=stg(c),oc=openChanges(c),ni=newItems(c._file),pl=PLAN[c.plan]||[c.plan,0],gl=goList(c),glReq=gl.filter(function(g){return!g.opt}),got=c.received||[];
+  crumb(["Clients",esc(c.business)],(c.preview_link?'<a class="btn q" href="'+esc(c.preview_link)+'" target="_blank" rel="noopener">'+EXT+sp("Preview")+"</a>":"")+(c.site_link?'<a class="btn q" href="'+esc(c.site_link)+'" target="_blank" rel="noopener">'+EXT+sp("Live site")+"</a>":"")+(c.project_dir?'<button class="btn q" data-opendir="project">'+sp("Project folder")+"</button>":""));
+  var chips=[];if(oc.length)chips.push(["complete","Complete "+oc.length+" open change"+(oc.length>1?"s":"")]);
+  if(s>=5&&gl.some(function(g){return!g.ok&&!g.opt}))chips.push(["golive","Do the next go-live step"]);
+  chips.push(["update","Post an update"],["email","Draft an email to "+first(c)]);
+  var tabs=[["activity","Activity"],["messages","Messages",ni.length],["golive","Go-live"],["content","Content"],["view","Their view"],["settings","Settings"]];
+  var main='<div class="chead">'+av(c,"lg")+'<div><h1>'+esc(c.business)+'</h1><div class="m">'+esc(c.client_name||"")+(c.domain?" · "+esc(c.domain):"")+"</div></div></div>"+
+    (dirty(c)?'<div class="note" style="margin-top:18px"><span><b>'+esc(first(c))+' can’t see the latest edits yet.</b></span><button class="btn cp" id="pubb">Publish</button></div>':"")+
+    '<div style="margin-top:18px">'+composer("Ask Claude to do anything for "+c.business+"… e.g. “change the opening hours to 9 to 5”",chips,c._file)+"</div>"+
+    '<div class="tabs">'+tabs.map(function(t){return'<button data-tab="'+t[0]+'" class="'+(VIEW.tab===t[0]?"on":"")+'">'+t[1]+(t[2]?'<span class="n">'+t[2]+"</span>":"")+"</button>"}).join("")+"</div>"+
+    ({activity:tActivity,messages:tMessages,golive:tGolive,content:tContent,view:tView,settings:tSettings}[VIEW.tab]||tActivity)(c);
+  function prop(l,v){return'<div class="prop"><span>'+l+'</span><span class="v">'+v+"</span></div>"}
+  function link(u,t){return u?'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(t||u.replace(/^https?:\/\//,""))+"</a>":'<span class="mu2">Not set</span>'}
+  var st=state(c);
+  var rail='<h3>Status</h3>'+
+    prop("Waiting on",'<div class="seg" id="wseg"><button data-w="me (Ben)" class="'+(onBen(c)?"on":"")+'">Me</button><button data-w="you" class="'+(!onBen(c)?"on":"")+'">'+esc(first(c))+"</button></div>")+
+    '<div class="prop" style="align-items:start;padding:6px 0 4px"><span>Step</span><span style="display:block;min-width:0"><span style="display:flex;gap:6px"><span>'+esc(S.stages[s-1])+'</span><span class="mu2" style="margin-left:auto">'+s+'/6</span></span><span class="steps">'+S.stages.map(function(t,i){return'<button data-stage="'+(i+1)+'" class="'+(i+1<s?"dn":i+1===s?"nw":"")+'" title="'+(i+1)+". "+esc(t)+'" aria-label="Move to step '+(i+1)+'"></button>'}).join("")+"</span></span></div>"+
+    prop("Changes",oc.length?ICON.doing+oc.length+" open":ICON.done+"None open")+prop("Rounds used",(c.rounds||[]).length+" of "+pl[1])+
+    prop("Go-live",glReq.filter(function(g){return g.ok}).length+" of "+glReq.length+" done")+
+    prop("Content",got.length+" of "+CHECK.length+" in")+
+    '<h3>Money</h3>'+prop("Plan",esc(pl[0]))+prop("Deposit",c.deposit_paid?ICON.done+"Paid":'<span class="tag wip">Not paid</span>')+prop("Balance",c.balance_paid?ICON.done+"Paid":s>=5?'<span class="tag cl">Due</span>':'<span class="mu2">Later</span>')+
+    '<h3>Portal</h3>'+prop("Last update",esc(lastUpdate(c)))+prop("Published",dirty(c)?'<span class="tag cl"><i></i>Edits waiting</span>':esc(ago(c._built)))+prop("Their login",'<a href="'+esc(c._view)+'" target="_blank" rel="noopener">Open as '+esc(first(c))+"</a>")+
+    '<h3>Links</h3>'+prop("Preview",link(c.preview_link))+prop("Live site",link(c.site_link))+prop("Shared folder",link(c.drive_link,"Open folder"))+(c.launch_date?prop("Launched",esc(c.launch_date)):"");
+  rail=rail.split("<h3>").slice(1).map(function(g){return'<div class="rg"><h3>'+g+"</div>"}).join("");
+  return'<div class="chead mhead">'+av(c,"lg")+'<div><h1>'+esc(c.business)+'</h1><div class="m">'+esc(c.client_name||"")+"</div></div></div>"+'<div class="cgrid"><div class="cmain">'+main+'</div><div class="rail">'+rail+"</div></div>"}
+
+function tActivity(c){var rs=(c.rounds||[]).slice().reverse(),out="";
+  rs.forEach(function(r){var done=r.items.filter(function(i){return i.status==="done"}).length,open=r.items.length-done;
+    out+='<div class="rhd"><b>Round '+r.n+'</b><span class="mu2">'+esc(r.date||"")+'</span><span class="mu">'+done+" of "+r.items.length+' done</span><span class="sp"></span>'+(open?'<button class="btn c" data-cround="'+r.n+'">'+SPARK+sp("Complete this round")+"</button>":"")+'</div><div class="list">'+
+    r.items.map(function(it,ix){return'<div class="row it"><button class="sb" data-r="'+r.n+'" data-i="'+ix+'" title="'+esc(it.status)+' (click to change)" aria-label="Status: '+esc(it.status)+'">'+ICON[it.status||"queued"]+'</button><span class="t"><span>'+esc(it.text)+"</span>"+(it.note?'<div class="nt">'+esc(it.note)+"</div>":"")+"</span></div>"}).join("")+"</div>"});
+  if(!rs.length)out='<div class="rhd"><b>Changes</b></div><div class="list"><div class="empty">No change rounds yet. When '+esc(first(c))+" sends a list from the portal it lands in the Inbox, and Claude adds it here.</div></div>";
+  var u=(c.updates||[]).slice().reverse();
+  out+='<div class="rhd" style="margin-top:30px"><b>Updates '+esc(first(c))+' has seen</b><span class="sp"></span><button class="btn q" data-cl="update">'+SPARK+sp("Write the next one")+"</button></div>"+'<div class="list">'+(u.map(function(x){return'<div class="tl"><span class="d">'+esc(x.date)+"</span><span>"+esc(x.text)+(x.kind==="you"?' <span class="tag cl">Needs '+esc(first(c))+"</span>":"")+"</span></div>"}).join("")||'<div class="empty">No updates posted yet.</div>')+"</div>";
+  return out}
+function tMessages(c){var l=S.inbox.filter(function(i){return i.client_file===c._file});return'<div class="list" style="margin-top:14px">'+(l.map(msgCard).join("")||'<div class="empty">No messages from '+esc(c.business)+" yet.</div>")+"</div>"}
+function tGolive(c){return'<div class="rhd"><b>Go-live checklist</b><span class="mu sm">'+esc(first(c))+' sees this from step 5</span><span class="sp"></span><button class="btn c" data-cl="golive">'+SPARK+sp("Do the next step")+"</button></div><div class=\"list\">"+
+  goList(c).map(function(g){return'<label class="chk'+(g.ok?" ok":"")+'"><input type="checkbox" data-gl="'+g.key+'"'+(g.ok?" checked":"")+"><span>"+esc(g.text)+'</span><span class="tag">'+(g.who==="you"?esc(first(c)):"Ben")+"</span></label>"}).join("")+"</div>"}
+function tContent(c){var got=c.received||[];return'<div class="rhd"><b>Content received</b><span class="mu sm">'+got.length+" of "+CHECK.length+'</span></div><div class="list">'+CHECK.map(function(k){var ok=got.indexOf(k[0])>-1;return'<label class="chk'+(ok?" ok":"")+'"><input type="checkbox" data-ct="'+k[0]+'"'+(ok?" checked":"")+"><span>"+esc(k[1])+"</span></label>"}).join("")+"</div>"}
+function tView(c){var w=VIEW.dev==="phone"?390:1180,h=VIEW.dev==="phone"?780:760;
+  return'<div class="rhd"><b>Exactly what '+esc(first(c))+' sees</b><span class="mu sm">published '+esc(ago(c._built))+'</span><span class="sp"></span><div class="seg" id="dseg"><button data-d="phone" class="'+(VIEW.dev==="phone"?"on":"")+'">Phone</button><button data-d="laptop" class="'+(VIEW.dev==="laptop"?"on":"")+'">Laptop</button></div></div>'+
+  '<div class="viewer"><iframe id="cview" src="'+esc(c._view.replace("?as=","?v="+Date.now()+"&as="))+'" style="width:'+w+"px;height:"+h+'px;max-width:100%" title="Client portal as the client sees it"></iframe></div>'}
+function tSettings(c){function f(k,l,t,ph){return'<label class="fld">'+l+'<input type="'+(t||"text")+'" data-fd="'+k+'" value="'+esc(c[k]||"")+'" placeholder="'+esc(ph||"")+'"></label>'}
+  function tg(k,l){return'<label class="tg"><input type="checkbox" data-tg="'+k+'"'+(c[k]?" checked":"")+">"+l+"</label>"}
+  return'<p class="mu" style="margin:16px 6px 14px">Claude keeps these up to date. They’re here if you ever want to change one yourself.</p><div style="display:grid;gap:22px;padding:0 6px">'+
+  f("next_for_you","Their next step (blank = automatic)","text","e.g. Have a click through version 2, then send your round 2 list")+
+  '<div class="f2">'+f("preview_link","Preview link","url","https://…netlify.app")+f("preview_label","Preview label","text","Version 2")+f("site_link","Live site","url")+f("drive_link","Shared folder","url")+f("balance_link","Balance payment link","url")+f("care_link","Care plan link (optional)","url")+f("target_date","Target launch date","date")+f("launch_date","Launch date","date")+"</div>"+
+  f("project_dir","Project folder on this PC (Claude works here)","text","C:\\Users\\…\\Customer Websites\\…")+
+  '<div class="f2">'+tg("deposit_paid","Deposit paid")+tg("balance_paid","Balance paid")+tg("brief_done","Brief received")+tg("review_done","Review received")+tg("preview_new","‘New’ dot on their Preview tab")+tg("has_shop","Site has a shop")+"</div>"+
+  '<label class="fld">Private notes (never shown to the client; Claude reads them with every task)<textarea data-fd="admin_notes" placeholder="e.g. Use laura@ for emails, not hello@.">'+esc(c.admin_notes||"")+"</textarea></label></div>"}
+
+/* ---------- save ---------- */
+function patch(f,p){var c=C(f);for(var k in p)c[k]=p[k];c._edited=new Date().toISOString();return api("/api/client?file="+encodeURIComponent(f),{patch:p})}
+var deb={};function later(key,fn){clearTimeout(deb[key]);deb[key]=setTimeout(fn,500)}
+function bindClient(){var c=C(VIEW.file);if(!c)return;var f=c._file;
+  $$("[data-tab]").forEach(function(b){b.onclick=function(){VIEW.tab=b.dataset.tab;go()}});
+  $$("[data-stage]").forEach(function(b){b.onclick=function(){patch(f,{stage:+b.dataset.stage}).then(go)}});
+  $$("#wseg button").forEach(function(b){b.onclick=function(){patch(f,{waiting_on:b.dataset.w}).then(go)}});
+  $$("[data-cl]").forEach(function(b){b.onclick=function(){b.disabled=true;claude(b.dataset.cl,f,"",null)}});
+  $$("[data-opendir]").forEach(function(b){b.onclick=function(){api("/api/open?file="+encodeURIComponent(f),{what:b.dataset.opendir})}});
+  function rounds(){return JSON.parse(JSON.stringify(c.rounds||[]))}
+  function R(rs,n){return rs.filter(function(r){return r.n===n})[0]}
+  var NEXT={queued:"doing",doing:"done",done:"queued"};
+  $$("button.sb").forEach(function(b){b.onclick=function(){var rs=rounds(),it=R(rs,+b.dataset.r).items[+b.dataset.i];it.status=NEXT[it.status||"queued"];patch(f,{rounds:rs}).then(go)}});
+  $$("[data-cround]").forEach(function(b){b.onclick=function(){var r=R(rounds(),+b.dataset.cround);b.disabled=true;claude("complete",f,"",{items:r.items.filter(function(i){return i.status!=="done"}).map(function(i){return"Round "+r.n+": "+i.text})})}});
+  $$("[data-gl]").forEach(function(x){x.onchange=function(){var d=(c.golive_done||[]).filter(function(k){return k!==x.dataset.gl});if(x.checked)d.push(x.dataset.gl);var p={golive_done:d};if(x.dataset.gl==="balance")p.balance_paid=x.checked;if(x.dataset.gl==="review")p.review_done=x.checked;patch(f,p).then(go)}});
+  $$("[data-ct]").forEach(function(x){x.onchange=function(){var d=(c.received||[]).filter(function(k){return k!==x.dataset.ct});if(x.checked)d.push(x.dataset.ct);patch(f,{received:d}).then(go)}});
+  $$("[data-fd]").forEach(function(x){x.oninput=function(){later("fd"+x.dataset.fd,function(){var p={};p[x.dataset.fd]=x.value.trim();patch(f,p)})}});
+  $$("[data-tg]").forEach(function(x){x.onchange=function(){var p={};p[x.dataset.tg]=x.checked;patch(f,p)}});
+  $$("#dseg button").forEach(function(b){b.onclick=function(){VIEW.dev=b.dataset.d;go()}});
+  var pb=$("#pubb");if(pb)pb.onclick=publishNow;
+  bindComposer(f);bindMsgs()}
+function publishNow(){var b=this,f=VIEW.file;b.disabled=true;b.textContent="Publishing…";
+  api("/api/rebuild?file="+encodeURIComponent(f),{}).then(function(r){
+    toast(r.ok?"<b>Published.</b> <span class=mu>"+esc(first(C(f)))+" sees it in their portal now. No redeploy.</span>":"<b>Publish failed.</b><br><span class=mu>"+esc(r.log)+"</span>",7000);load()})}
+function syncNow(b){if(b)b.disabled=true;api("/api/sync",{}).then(function(r){if(b)b.disabled=false;toast(r.error?esc(r.error):r.new?"<b>"+r.new+" new</b> from the portal.":"No new portal messages.");load()})}
+
+/* ---------- router ---------- */
+function render(){side();var m=$("#main"),y=m.scrollTop;
+  var html=VIEW.page==="inbox"?pInbox():VIEW.page==="client"?pClient():pToday();
+  m.innerHTML=html;m.scrollTop=y;
+  if(VIEW.page==="inbox"){bindMsgs();$$("#flt button").forEach(function(b){b.onclick=function(){VIEW.filter=b.dataset.f;render()}})}
+  else if(VIEW.page==="client")bindClient();else bindToday()}
+function go(){var h=VIEW.page==="client"?"#c/"+encodeURIComponent(VIEW.file)+"/"+VIEW.tab:"#"+VIEW.page;if(location.hash!==h)history.replaceState(null,"",h);load()}
+function fromHash(){var h=location.hash.slice(1).split("/");document.body.classList.remove("nav-open");
+  var was=VIEW.page+VIEW.file;
+  if(h[0]==="c"&&h[1]){VIEW.page="client";VIEW.file=decodeURIComponent(h[1]);VIEW.tab=h[2]||"activity"}else VIEW.page=h[0]==="inbox"?"inbox":"today";
+  if(was!==VIEW.page+VIEW.file)$("#main").scrollTop=0}
+fromHash();window.addEventListener("hashchange",function(){fromHash();if(S)render()});
+$("#sync").onclick=function(){syncNow(this)};
+load();
+/* quietly check the portal forms every 5 minutes while this is open (no Claude, no cost) */
+setInterval(function(){if(document.hidden)return;api("/api/sync",{}).then(function(r){if(r.new){toast("<b>"+r.new+" new</b> client message"+(r.new>1?"s":"")+".");load()}})},300000);
+})();
+</script>
+</body>
+</html>
