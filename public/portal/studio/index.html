@@ -193,6 +193,8 @@ h2{font-family:'Bricolage Grotesque',Geist,sans-serif;font-weight:700;font-size:
 .av{border-radius:999px}.av.lg{border-radius:999px}
 .online .sfoot{flex-wrap:wrap}
 .rhd{font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--mu2)}
+.nv .ext{width:12px;height:12px;margin-left:auto;opacity:.5}
+.pcq{margin:0 8px 6px;padding:7px 12px;border-radius:12px;background:var(--clbg);color:var(--cl2);font-size:12px;font-weight:500}
 </style>
 </head>
 <body>
@@ -201,8 +203,10 @@ h2{font-family:'Bricolage Grotesque',Geist,sans-serif;font-weight:700;font-size:
     <div class="ws"><b>BGG</b>BGG Studio</div>
     <a class="nv" data-go="today" id="n-today"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="2" width="12" height="12" rx="3"/><path d="M5 8.5l2 2 4-4.5"/></svg>Home</a>
     <a class="nv" data-go="inbox" id="n-inbox"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M2 9.5l1.6-6A1 1 0 0 1 4.6 3h6.8a1 1 0 0 1 1 .5L14 9.5V13a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"/><path d="M2 9.5h3.5l1 1.5h3l1-1.5H14"/></svg>Inbox<span class="n" id="inbox-n"></span></a>
+    <a class="nv" id="n-sheet" target="_blank" rel="noopener" style="display:none"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="2" width="11" height="12" rx="2"/><path d="M2.5 6h11M2.5 10h11M7 6v8"/></svg>Leads sheet<svg class="ext" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M6 3.5H3.5v9h9V10M9 3.5h3.5V7M12.5 3.5L7 9"/></svg></a>
     <div class="grp">Clients</div>
     <div class="clist" id="clist"></div>
+    <div class="pcq" id="pcq" style="display:none"></div>
     <div class="sfoot"><span id="synced">Not checked yet</span><button class="ico" id="sync" title="Check the portal for new messages" aria-label="Check the portal for new messages"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M13.5 8A5.5 5.5 0 1 1 11.6 3.8"/><path d="M13.5 2.5v3h-3"/></svg></button></div>
   </aside>
   <div class="scrim" id="scrim"></div>
@@ -239,7 +243,9 @@ function load(){return api("/api/state").then(function(d){S=d;render()})}
    Nothing can be changed from here directly, so every button copies a complete instruction for Claude instead. */
 var ONLINE=!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)||/[?&]online/.test(location.search);
 if(ONLINE){(function(){
-  var enc=new TextEncoder(),OWN=null;
+  var enc=new TextEncoder(),OWN=null,KEY=null,PK="bgg-studio-pending";
+  function u8b64(u){var s="";for(var i=0;i<u.length;i++)s+=String.fromCharCode(u[i]);return btoa(s)}
+  function pend(v){if(v)try{localStorage.setItem(PK,JSON.stringify(v))}catch(e){}try{return JSON.parse(localStorage.getItem(PK)||"[]")}catch(e){return[]}}
   function b64(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
   function hex(buf){return[].map.call(new Uint8Array(buf),function(x){return("0"+x.toString(16)).slice(-2)}).join("")}
   function creds(){var k=["bgg-owner","bgg-portal"];for(var i=0;i<k.length;i++){try{var v=JSON.parse(sessionStorage.getItem(k[i])||localStorage.getItem(k[i])||"null");if(v)return v}catch(e){}}return null}
@@ -249,9 +255,10 @@ if(ONLINE){(function(){
     var r=await fetch("/portal/d/"+id+".json",{cache:"no-store"});if(!r.ok){out();return new Promise(function(){})}
     var salt=new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode("bgg-salt|"+n[0]))).slice(0,16);
     var base=await crypto.subtle.importKey("raw",enc.encode(n[1]),"PBKDF2",false,["deriveKey"]);
-    var key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:salt,iterations:210000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+    var key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:salt,iterations:210000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt","encrypt"]);KEY=key;
     var o=await r.json(),d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b64(o.iv)},key,b64(o.ct))));
     if(!d.owner){out();return new Promise(function(){})}
+    var done=d.applied_actions||[],left=pend().filter(function(a){return done.indexOf(a.id)<0&&Date.now()-a.t<864e5*3});pend(left);left.forEach(function(a){local(d,a)});
     try{sessionStorage.setItem("bgg-owner",JSON.stringify(n))}catch(e){}
     OWN=d;return d}
   function CL(f){return(OWN.clients.filter(function(c){return c._file===f})[0])||{}}
@@ -268,18 +275,28 @@ if(ONLINE){(function(){
     p.push("","## "+fmt(OWN.rules,x));return p.join("\n")}
   function ask(text){handed(HEAD+"\n\n"+text);return new Promise(function(){})}
   function item(id){var i=OWN.inbox.filter(function(x){return x.id===id})[0]||{};return"inbox item "+id+(i.business?" ("+i.business+": "+(i.title||"")+")":"")}
+  function local(d,a){if(a.type==="status")d.inbox.forEach(function(i){if(i.id===a.item)i.status=a.status});
+    if(a.type==="patch")d.clients.forEach(function(c){if(c._file===a.file)for(var k in a.patch)c[k]=a.patch[k]})}
+  /* a button that changes something: sealed with Ben's key, sent as a hidden Netlify form; BGG Studio on the PC applies it (every 5 min) */
+  async function queue(a){a.id=Math.random().toString(36).slice(2)+Date.now().toString(36);a.t=Date.now();
+    var iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv:iv},KEY,enc.encode(JSON.stringify(a))));
+    var r=await fetch("/__forms.html",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({"form-name":"studio-action",iv:u8b64(iv),ct:u8b64(ct)}).toString()});
+    if(!r.ok){toast("<b>Couldn't save that.</b> <span class=mu>Check your connection and try again.</span>",7000);throw new Error("queue")}
+    var p=pend();p.push(a);pend(p);local(OWN,a);sideNote();return a}
+  function sideNote(){var e=document.getElementById("pcq"),n=pend().length;if(!e)return;e.textContent=n?n+" change"+(n>1?"s":"")+" waiting for your PC":"";e.style.display=n?"":"none"}
+  function later(msg){toast(msg+" <span class=mu>Your PC applies it within 5 minutes of BGG Studio running.</span>",7000);load();return new Promise(function(){})}
   api=function(path,body){var q=path.split("?file=")[1],f=q?decodeURIComponent(q):"";
-    if(path==="/api/state")return(OWN?Promise.resolve(OWN):openData()).then(function(d){return JSON.parse(JSON.stringify(d))});
+    if(path==="/api/state")return(OWN?Promise.resolve(OWN):openData()).then(function(d){setTimeout(sideNote);return JSON.parse(JSON.stringify(d))});
     if(path==="/api/claude")return Promise.resolve({prompt:task(body)});
-    if(path==="/api/sync")return Promise.resolve({new:0,error:body?"New portal messages are checked from your PC. Claude picks them up there.":null});
+    if(path==="/api/sync"){if(!body)return Promise.resolve({new:0});OWN=null;return Promise.resolve({new:0})}
     if(path.indexOf("/api/open")===0){toast("Folders only open on your PC.");return new Promise(function(){})}
     if(path==="/api/inbox"){
-      if(body.add){var c=CL(body.file||"");return Promise.resolve({prompt:task({action:"handle",file:body.file||""},{text:"(Ben pasted this email into the online Studio. Add it to the inbox first with admin_server.py --add"+(body.file?"":", working out which client it's from")+".)\n\n"+body.text})})}
-      if(body.revert)return ask("Revert the portal changes for "+item(body.id)+": restore its snapshot, rebuild and publish (no redeploy). Then tell Ben it's done.");
-      if(body.add_round)return ask("Add "+item(body.id)+" to the client's portal as a new round of changes, then rebuild and publish.");
-      if(body.status)return ask("Set "+item(body.id)+" to status \""+body.status+"\""+(body.status==="done"?" (Ben has sent the email)":"")+", then refresh the owner Studio (owner_portal.py --publish).")}
-    if(path.indexOf("/api/client")===0)return ask("Update the client file "+OWN.clients_dir+"\\"+f+" with these fields:\n"+JSON.stringify(body.patch,null,2)+"\nThen rebuild and publish their portal (no redeploy).");
-    if(path.indexOf("/api/rebuild")===0)return ask("Rebuild and publish the portal for "+OWN.clients_dir+"\\"+f+" (no redeploy).");
+      if(body.add)return queue({type:"email",file:body.file||"",title:body.title||"",text:body.text}).then(function(a){return{prompt:task({action:"handle",file:body.file||""},{text:"(Ben pasted this email into the online Studio. It is saved to the inbox automatically, tagged online:"+a.id+".)\n\n"+body.text})}});
+      if(body.revert)return queue({type:"revert",item:body.id}).then(function(){return later("<b>Revert saved.</b>")});
+      if(body.add_round)return queue({type:"round",item:body.id}).then(function(){return later("<b>Saved as a new round.</b>")});
+      if(body.status)return queue({type:"status",item:body.id,status:body.status}).then(function(){toast(body.status==="done"?"<b>Marked done.</b>":"<b>Moved back.</b>",3500);return{ok:true}})}
+    if(path.indexOf("/api/client")===0)return queue({type:"patch",file:f,patch:body.patch}).then(function(){return{ok:true}});
+    if(path.indexOf("/api/rebuild")===0)return queue({type:"rebuild",file:f}).then(function(){return later("<b>Publish saved.</b>")});
     return new Promise(function(){})};
   document.addEventListener("DOMContentLoaded",function(){document.documentElement.classList.add("online");var sf=document.querySelector(".sfoot");
     if(sf){var b=document.createElement("button");b.className="btn q";b.textContent="Log out";b.onclick=function(){try{["bgg-owner","bgg-portal"].forEach(function(k){sessionStorage.removeItem(k);localStorage.removeItem(k)})}catch(e){}out()};sf.appendChild(b)}})
@@ -316,6 +333,7 @@ function side(){var n=newItems().length,e=$("#inbox-n");e.textContent=n||"";e.cl
   var order={ben:0,them:1,live:2,test:3};
   $("#clist").innerHTML=S.clients.slice().sort(function(a,b){return order[state(a)]-order[state(b)]}).map(function(c){var ni=newItems(c._file).length;
     return'<a class="nv'+(VIEW.page==="client"&&VIEW.file===c._file?" on":"")+'" href="#c/'+encodeURIComponent(c._file)+'/activity" title="'+esc({ben:"On you",them:"Waiting on "+first(c),live:"Live",test:"Test login"}[state(c)])+'">'+STATE[state(c)]+'<span class="nm">'+esc(c.business)+"</span>"+(ni?'<span class="n new">'+ni+"</span>":"")+"</a>"}).join("");
+  var sh=$("#n-sheet");if(S.sheet){sh.href=S.sheet;sh.style.display=""}
   var sy=S.sync||{};$("#synced").textContent="Checked "+ago(sy.last)}
 function crumb(parts,right){$("#crumb").innerHTML=parts.map(function(p,i){return i===parts.length-1?"<b>"+p+"</b>":'<span>'+p+'</span><span class="mu2">/</span>'}).join("");$("#barR").innerHTML=right||""}
 $$("[data-go]").forEach(function(a){a.onclick=function(){VIEW.page=a.dataset.go;go()}});
