@@ -195,6 +195,18 @@ h2{font-family:'Bricolage Grotesque',Geist,sans-serif;font-weight:700;font-size:
 .rhd{font-family:'Geist Mono',monospace;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--mu2)}
 .nv .ext{width:12px;height:12px;margin-left:auto;opacity:.5}
 .pcq{margin:0 8px 6px;padding:7px 12px;border-radius:12px;background:var(--clbg);color:var(--cl2);font-size:12px;font-weight:500}
+.mhero{padding:6px 0 4px}.mhero .big{font-family:'Bricolage Grotesque',Geist,sans-serif;font-weight:800;font-size:clamp(44px,7vw,64px);letter-spacing:-.045em;line-height:1;margin:6px 0 8px;color:var(--tx)}
+.mnote{margin-top:18px}
+.mrow .amt,.row .amt{font-family:'Geist Mono',monospace;font-size:13.5px;font-weight:500;white-space:nowrap}.amt.neg{color:var(--cl2)}
+.ck{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:999px;border:1.5px solid var(--ln2);background:none;color:transparent;cursor:pointer;padding:0}
+.ck svg{width:14px;height:14px}.ck:hover{border-color:var(--ok);color:var(--ok)}.ck.on{background:var(--ok);border-color:var(--ok);color:#0c0c0b}
+.mrow.done .t b,.mrow.done .amt{color:var(--mu2);text-decoration:line-through;text-decoration-color:rgba(244,242,236,.25)}
+.btn.sm{height:28px;padding:0 12px;font-size:12.5px}
+.madd{display:grid;grid-template-columns:1fr 100px 140px 220px auto;gap:8px;margin-top:12px}
+.madd input,.madd select,.mrec input,.mrec select{height:34px;background:var(--bg);border:1px solid var(--ln2);border-radius:12px;padding:0 12px;color:var(--tx);min-width:0}
+.mrec input[name=amount]{width:84px}.mrec input[name=next]{width:140px}
+.mdone summary{cursor:pointer;list-style:none}.mdone summary::-webkit-details-marker{display:none}
+@media (max-width:760px){.madd{grid-template-columns:1fr 1fr}.madd input[name=what],.madd select{grid-column:1/-1}.mrec{flex-wrap:wrap}.mrec .t{flex-basis:100%}.mrow .btn.sm{display:none}.mrow .t .s{white-space:normal}.madd button{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -203,6 +215,7 @@ h2{font-family:'Bricolage Grotesque',Geist,sans-serif;font-weight:700;font-size:
     <div class="ws"><b>BGG</b>BGG Studio</div>
     <a class="nv" data-go="today" id="n-today"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="2" width="12" height="12" rx="3"/><path d="M5 8.5l2 2 4-4.5"/></svg>Home</a>
     <a class="nv" data-go="inbox" id="n-inbox"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M2 9.5l1.6-6A1 1 0 0 1 4.6 3h6.8a1 1 0 0 1 1 .5L14 9.5V13a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z"/><path d="M2 9.5h3.5l1 1.5h3l1-1.5H14"/></svg>Inbox<span class="n" id="inbox-n"></span></a>
+    <a class="nv" data-go="money" id="n-money"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x="1.8" y="3.5" width="12.4" height="9" rx="2"/><circle cx="8" cy="8" r="1.8"/><path d="M4.3 6v4M11.7 6v4"/></svg>Money<span class="n" id="money-n"></span></a>
     <a class="nv" id="n-sheet" target="_blank" rel="noopener" style="display:none"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="2" width="11" height="12" rx="2"/><path d="M2.5 6h11M2.5 10h11M7 6v8"/></svg>Leads sheet<svg class="ext" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M6 3.5H3.5v9h9V10M9 3.5h3.5V7M12.5 3.5L7 9"/></svg></a>
     <div class="grp">Clients</div>
     <div class="clist" id="clist"></div>
@@ -276,6 +289,11 @@ if(ONLINE){(function(){
   function ask(text){handed(HEAD+"\n\n"+text);return new Promise(function(){})}
   function item(id){var i=OWN.inbox.filter(function(x){return x.id===id})[0]||{};return"inbox item "+id+(i.business?" ("+i.business+": "+(i.title||"")+")":"")}
   function local(d,a){if(a.type==="status")d.inbox.forEach(function(i){if(i.id===a.item)i.status=a.status});
+    if(a.type==="money"&&d.money){var o=a.op,mm=d.money;
+      if(o.op==="tick")mm.items.forEach(function(i){if(i.id===o.id||(o.ids||[]).indexOf(i.id)>=0)i.settled=o.settled?new Date(a.t).toISOString().slice(0,10):null});
+      if(o.op==="add")mm.items.push({id:"tmp-"+a.id,kind:"expense",date:o.item.date,amount:o.item.amount,owed_by:o.item.owed_by,what:o.item.what,settled:null});
+      if(o.op==="del")mm.items=mm.items.filter(function(i){return i.id!==o.id});
+      if(o.op==="recurring"){var r=(mm.recurring||[]).filter(function(x){return x.id===o.id})[0];if(!r){r={id:"tmp-"+a.id,what:o.what,paid_by:"her"};(mm.recurring=mm.recurring||[]).push(r)}["amount","next","every"].forEach(function(k){if(o[k])r[k]=o[k]})}}
     if(a.type==="patch")d.clients.forEach(function(c){if(c._file===a.file)for(var k in a.patch)c[k]=a.patch[k]})}
   /* a button that changes something: sealed with Ben's key, sent as a hidden Netlify form; BGG Studio on the PC applies it (every 5 min) */
   async function queue(a){a.id=Math.random().toString(36).slice(2)+Date.now().toString(36);a.t=Date.now();
@@ -295,6 +313,7 @@ if(ONLINE){(function(){
       if(body.revert)return queue({type:"revert",item:body.id}).then(function(){return later("<b>Revert saved.</b>")});
       if(body.add_round)return queue({type:"round",item:body.id}).then(function(){return later("<b>Saved as a new round.</b>")});
       if(body.status)return queue({type:"status",item:body.id,status:body.status}).then(function(){toast(body.status==="done"?"<b>Marked done.</b>":"<b>Moved back.</b>",3500);return{ok:true}})}
+    if(path==="/api/money")return queue({type:"money",op:body}).then(function(){toast(body.op==="tick"&&body.settled?"<b>Ticked off.</b>":"<b>Saved.</b>",3000);return{ok:true}});
     if(path.indexOf("/api/client")===0)return queue({type:"patch",file:f,patch:body.patch}).then(function(){return{ok:true}});
     if(path.indexOf("/api/rebuild")===0)return queue({type:"rebuild",file:f}).then(function(){return later("<b>Publish saved.</b>")});
     return new Promise(function(){})};
@@ -329,10 +348,11 @@ function changeList(c){return openChanges(c).map(function(o){return"Round "+o.r.
 
 /* ---------- shell ---------- */
 function side(){var n=newItems().length,e=$("#inbox-n");e.textContent=n||"";e.className="n"+(n?" new":"");
-  $("#n-today").classList.toggle("on",VIEW.page==="today");$("#n-inbox").classList.toggle("on",VIEW.page==="inbox");
+  $("#n-today").classList.toggle("on",VIEW.page==="today");$("#n-inbox").classList.toggle("on",VIEW.page==="inbox");$("#n-money").classList.toggle("on",VIEW.page==="money");
   var order={ben:0,them:1,live:2,test:3};
   $("#clist").innerHTML=S.clients.slice().sort(function(a,b){return order[state(a)]-order[state(b)]}).map(function(c){var ni=newItems(c._file).length;
     return'<a class="nv'+(VIEW.page==="client"&&VIEW.file===c._file?" on":"")+'" href="#c/'+encodeURIComponent(c._file)+'/activity" title="'+esc({ben:"On you",them:"Waiting on "+first(c),live:"Live",test:"Test login"}[state(c)])+'">'+STATE[state(c)]+'<span class="nm">'+esc(c.business)+"</span>"+(ni?'<span class="n new">'+ni+"</span>":"")+"</a>"}).join("");
+  var mo=(S.money&&S.money.items||[]).filter(function(i){return!i.settled}).length,mn=$("#money-n");mn.textContent=mo||"";
   var sh=$("#n-sheet");if(S.sheet){sh.href=S.sheet;sh.style.display=""}
   var sy=S.sync||{};$("#synced").textContent="Checked "+ago(sy.last)}
 function crumb(parts,right){$("#crumb").innerHTML=parts.map(function(p,i){return i===parts.length-1?"<b>"+p+"</b>":'<span>'+p+'</span><span class="mu2">/</span>'}).join("");$("#barR").innerHTML=right||""}
@@ -503,15 +523,59 @@ function publishNow(){var b=this,f=VIEW.file;b.disabled=true;b.textContent="Publ
 function syncNow(b){if(b)b.disabled=true;api("/api/sync",{}).then(function(r){if(b)b.disabled=false;toast(r.error?esc(r.error):r.new?"<b>"+r.new+" new</b> from the portal.":"No new portal messages.");load()})}
 
 /* ---------- router ---------- */
+/* ---------- Money (9 Dec 2026): Stripe pays out to Ben's wife's account; costs on her card. Tick each off when settled. ---------- */
+function gbp(p){return"£"+(Math.round(p||0)/100).toFixed(2)}
+function dshort(s){if(!s)return"";var d=new Date(s+"T12:00:00");return d.toLocaleDateString("en-GB",{day:"numeric",month:"short"})}
+function M(){return S.money||{items:[],recurring:[],care:[]}}
+var TICK='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5l2.5 2.5L12 5.5"/></svg>';
+function mRow(i){var open=!i.settled,pays=(i.payments||[]).map(function(p){return esc(p.who)+" "+gbp(p.amount)}).join(" · ");
+  var lbl=i.kind==="stripe"?"In my account":i.owed_by==="me"?"Paid her back":"She paid me";
+  return'<div class="row mrow'+(open?"":" done")+'"><button class="ck'+(open?"":" on")+'" data-tick="'+esc(i.id)+'" data-set="'+(open?1:0)+'" aria-label="'+(open?lbl:"Undo")+'" title="'+(open?lbl:"Undo")+'">'+TICK+'</button>'+
+  '<div class="t"><b>'+(i.kind==="stripe"?"Stripe payout":esc(i.what))+'</b><div class="s">'+(i.kind==="stripe"?"Reached her account "+dshort(i.date)+" · "+(pays||"Card payments"):(i.owed_by==="me"?"Paid on her card ":"She owes you · ")+dshort(i.date))+(i.settled?" · settled "+dshort(i.settled):"")+'</div></div>'+
+  '<div class="amt'+(i.owed_by==="me"?" neg":"")+'">'+gbp(i.amount)+'</div>'+
+  (open?'<button class="btn q sm" data-tick="'+esc(i.id)+'" data-set="1">'+lbl+'</button>':'')+
+  (i.kind==="expense"&&open&&!i.auto?'<button class="ico" data-mdel="'+esc(i.id)+'" title="Delete" aria-label="Delete">×</button>':'')+'</div>'}
+function pMoney(){var m=M(),it=m.items||[],open=it.filter(function(i){return!i.settled});
+  var her=open.filter(function(i){return i.owed_by==="her"}).reduce(function(a,i){return a+i.amount},0),
+      me=open.filter(function(i){return i.owed_by==="me"}).reduce(function(a,i){return a+i.amount},0),net=her-me;
+  var st=open.filter(function(i){return i.kind==="stripe"}).sort(function(a,b){return a.date<b.date?1:-1}),
+      ex=open.filter(function(i){return i.kind!=="stripe"}).sort(function(a,b){return a.date<b.date?1:-1}),
+      done=it.filter(function(i){return i.settled}).sort(function(a,b){return a.settled<b.settled?1:-1});
+  var care=m.care||[],ct=care.reduce(function(a,c){return a+c.amount},0),pd=m.pending;
+  crumb(["Money"]);
+  return'<div class="wrap"><div class="mhero"><div class="mu sm">'+(net>0?"Your wife owes you":net<0?"You owe your wife":"You’re all square")+'</div>'+
+  '<div class="big">'+gbp(Math.abs(net))+'</div><div class="mu">'+gbp(her)+' from Stripe still to come to you'+(me?' · '+gbp(me)+' you owe her for business costs':'')+'</div></div>'+
+  (pd&&pd.net?'<div class="note mnote"><div><b>'+gbp(pd.net)+' on its way to her account</b> <span class="mu">around '+dshort(pd.available_on)+': '+pd.payments.map(function(p){return esc(p.who)+" "+gbp(p.amount)}).join(", ")+'. It shows below when it lands.</span></div></div>':'')+
+  '<div class="sec"><h2>To come back to you</h2><span class="ct">'+st.length+'</span><span class="sp"></span>'+(st.length>1?'<button class="btn q sm" id="mall">All in my account</button>':'<span class="mu2 sm">Tick when it’s in your account</span>')+'</div><div class="list">'+(st.map(mRow).join("")||'<div class="empty">Nothing waiting. Every Stripe payout is back in your account.</div>')+'</div>'+
+  '<div class="sec"><h2>Business costs</h2><span class="ct">'+ex.length+'</span></div><div class="list">'+(ex.map(mRow).join("")||'<div class="empty">Nothing owed either way.</div>')+'</div>'+
+  '<form class="madd" id="madd"><input name="what" placeholder="What was it? e.g. Domain renewal" required maxlength="120"><input name="amount" inputmode="decimal" placeholder="£0.00" required pattern="[0-9]+([.][0-9]{1,2})?"><input name="date" type="date" value="'+new Date().toISOString().slice(0,10)+'"><select name="owed_by"><option value="me">Paid on her card (you owe her)</option><option value="her">Paid by you (she owes you)</option></select><button class="btn cp" type="submit">Add</button></form>'+
+  '<div class="sec"><h2>Repeating costs on her card</h2><span class="sp"></span><span class="mu2 sm">Added automatically each time they’re due</span></div><div class="list">'+
+  (m.recurring||[]).map(function(r){return'<form class="row mrec" data-rec="'+esc(r.id)+'"><div class="t"><b>'+esc(r.what)+'</b><div class="s">'+(r.amount?gbp(r.amount)+" a "+(r.every||"month")+(r.next?" · next "+dshort(r.next):""):'<span style="color:var(--cl2)">Add the price and the next payment date</span>')+'</div></div><input name="amount" inputmode="decimal" placeholder="£" value="'+(r.amount?(r.amount/100).toFixed(2):"")+'" aria-label="Price"><select name="every" aria-label="How often"><option value="month"'+(r.every!=="year"?" selected":"")+'>a month</option><option value="year"'+(r.every==="year"?" selected":"")+'>a year</option></select><input name="next" type="date" value="'+esc(r.next||"")+'" aria-label="Next payment"><button class="btn sm" type="submit">Save</button></form>'}).join("")+
+  '<form class="row mrec" data-rec="new"><div class="t"><input name="what" placeholder="Add a repeating cost, e.g. Domain" style="width:100%"></div><input name="amount" inputmode="decimal" placeholder="£" aria-label="Price"><select name="every" aria-label="How often"><option value="month">a month</option><option value="year">a year</option></select><input name="next" type="date" aria-label="Next payment"><button class="btn sm" type="submit">Add</button></form></div>'+
+  '<div class="sec"><h2>Care plans</h2><span class="ct">'+care.length+'</span><span class="sp"></span><span class="mu2 sm">'+gbp(ct)+' a month</span></div><div class="list">'+
+  (care.map(function(c){return'<div class="row"><div class="t"><b>'+esc(c.who)+'</b><div class="s">Since '+dshort(c.since)+' · next payment '+dshort(c.next)+'</div></div><div class="amt">'+gbp(c.amount)+'<span class="mu2 sm">/mo</span></div></div>'}).join("")||'<div class="empty">No care plans yet.</div>')+'</div>'+
+  (done.length?'<details class="mdone"><summary class="sec"><h2>Settled</h2><span class="ct">'+done.length+'</span></summary><div class="list">'+done.map(mRow).join("")+'</div></details>':'')+
+  '<p class="mu2 sm" style="margin-top:22px">Stripe last checked '+ago(m.stripe_checked)+'.</p></div>'}
+function pounds(v){v=String(v||"").replace(/[£,\s]/g,"");return/^\d+(\.\d{1,2})?$/.test(v)?Math.round(parseFloat(v)*100):0}
+function mApi(op){return api("/api/money",op).then(load)}
+function bindMoney(){
+  $$("[data-tick]").forEach(function(b){b.onclick=function(){mApi({op:"tick",id:b.dataset.tick,settled:b.dataset.set==="1"})}});
+  $$("[data-mdel]").forEach(function(b){b.onclick=function(){if(confirm("Delete this cost?"))mApi({op:"del",id:b.dataset.mdel})}});
+  var al=$("#mall");if(al)al.onclick=function(){var ids=(M().items||[]).filter(function(i){return i.kind==="stripe"&&!i.settled}).map(function(i){return i.id});
+    if(confirm("Tick off all "+ids.length+" Stripe payouts as back in your account?"))mApi({op:"tick",ids:ids,settled:true})};
+  var f=$("#madd");if(f)f.onsubmit=function(e){e.preventDefault();var a=pounds(f.amount.value);if(!a){f.amount.focus();return}
+    mApi({op:"add",item:{what:f.what.value.trim(),amount:a,date:f.date.value,owed_by:f.owed_by.value}})};
+  $$("form.mrec").forEach(function(r){r.onsubmit=function(e){e.preventDefault();var a=pounds(r.amount.value),o={op:"recurring",id:r.dataset.rec==="new"?"":r.dataset.rec,every:r.every.value,next:r.next.value};
+    if(a)o.amount=a;if(r.what)o.what=r.what.value.trim();if(r.dataset.rec==="new"&&(!o.what||!a||!o.next)){toast("Add what it is, the price and the next payment date.");return}mApi(o)}})}
 function render(){side();var m=$("#main"),y=m.scrollTop;
-  var html=VIEW.page==="inbox"?pInbox():VIEW.page==="client"?pClient():pToday();
+  var html=VIEW.page==="inbox"?pInbox():VIEW.page==="money"?pMoney():VIEW.page==="client"?pClient():pToday();
   m.innerHTML=html;m.scrollTop=y;
   if(VIEW.page==="inbox"){bindMsgs();$$("#flt button").forEach(function(b){b.onclick=function(){VIEW.filter=b.dataset.f;render()}})}
-  else if(VIEW.page==="client")bindClient();else bindToday()}
+  else if(VIEW.page==="money")bindMoney();else if(VIEW.page==="client")bindClient();else bindToday()}
 function go(){var h=VIEW.page==="client"?"#c/"+encodeURIComponent(VIEW.file)+"/"+VIEW.tab:"#"+VIEW.page;if(location.hash!==h)history.replaceState(null,"",h);load()}
 function fromHash(){var h=location.hash.slice(1).split("/");document.body.classList.remove("nav-open");
   var was=VIEW.page+VIEW.file;
-  if(h[0]==="c"&&h[1]){VIEW.page="client";VIEW.file=decodeURIComponent(h[1]);VIEW.tab=h[2]||"activity"}else VIEW.page=h[0]==="inbox"?"inbox":"today";
+  if(h[0]==="c"&&h[1]){VIEW.page="client";VIEW.file=decodeURIComponent(h[1]);VIEW.tab=h[2]||"activity"}else VIEW.page=h[0]==="inbox"?"inbox":h[0]==="money"?"money":"today";
   if(was!==VIEW.page+VIEW.file)$("#main").scrollTop=0}
 fromHash();window.addEventListener("hashchange",function(){fromHash();if(S)render()});
 $("#sync").onclick=function(){syncNow(this)};
