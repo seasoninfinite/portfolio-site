@@ -48,6 +48,16 @@ input:focus,textarea:focus{outline:none;border-color:var(--or);background:rgba(2
 .err{color:#ff8a7a;font-size:14px;min-height:22px;margin-top:10px}
 .remember{display:flex;gap:10px;align-items:center;margin-top:14px;color:var(--mu);font-size:14px}
 .remember input{width:18px;height:18px;accent-color:var(--or)}
+/* owner (Ben) view */
+.ow-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:40px 0 14px;flex-wrap:wrap}.ow-h h3{font-size:24px}
+.ow-list{display:grid;gap:12px}
+.ow-c{display:grid;gap:10px}.ow-c .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.ow-c .meta{color:var(--mu);font-size:15px;margin:0}.ow-c .meta b{color:var(--tx);font-weight:600}
+.ow-c .bar{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}.ow-c .bar i{height:6px;border-radius:9px;background:rgba(244,242,236,.1)}.ow-c .bar i.dn{background:var(--tx)}.ow-c .bar i.nw{background:var(--or)}
+.ow-c .acts{display:flex;gap:8px;flex-wrap:wrap}.ow-c .acts .btn{min-height:42px;padding:10px 18px;font-size:15px}
+.ow-did{margin:0;padding-left:18px;color:var(--mu);font-size:15px}.ow-did li{margin:3px 0}
+.ow-mail{white-space:pre-wrap;font:15px/1.55 Geist,sans-serif;background:rgba(255,255,255,.035);border:1px solid var(--ln);border-radius:14px;padding:16px;margin:0;max-height:340px;overflow:auto}
+.ow-empty{color:var(--mu);padding:18px 22px}
 /* app shell */
 #app header{position:sticky;top:0;z-index:20;background:rgba(12,12,11,.72);backdrop-filter:blur(14px);border-bottom:1px solid var(--ln)}
 #app header .wrap{display:flex;align-items:center;gap:16px;height:64px}
@@ -345,7 +355,7 @@ function safeUrl(u){return/^(https?:|mailto:|tel:|#)/.test(u||"")?u:""}
 function cardsHtml(){return(D.cards||[]).map(function(k){var u=safeUrl(k.link);
   return'<div class="bx '+(k.wide===false?"c6":"c12")+' xc">'+(k.tag?'<span class="mono or">'+esc(k.tag)+"</span>":"")+(k.title?"<h2>"+esc(k.title)+"</h2>":"")+
   String(k.text||"").split(/\n+/).filter(Boolean).map(function(t){return"<p>"+esc(t)+"</p>"}).join("")+
-  (u?'<a class="btn'+(k.primary?" or":"")+'" href="'+esc(u)+'"'+(/^https?:/.test(u)?' target="_blank" rel="noopener"':"")+">"+esc(k.link_label||"Open")+"</a>":"")+"</div>"}).join("")}
+  (u?'<a class="btn '+(k.primary?"or":"lt")+'" href="'+esc(u)+'"'+(/^https?:/.test(u)?' target="_blank" rel="noopener"':"")+">"+esc(k.link_label||"Open")+"</a>":"")+"</div>"}).join("")}
 function vOverview(){var s=stage(),na=nextAction(),got=D.received||[],n=D.checklist.filter(function(c){return got.indexOf(c[0])>-1}).length,pct=Math.round(n/D.checklist.length*100),R=26,C=2*Math.PI*R;
   var track=STAGES.map(function(_,i){return'<i class="'+(i+1<s?"dn":i+1===s?"nw":"")+'"></i>'}).join(""),labels=STAGES.map(function(t,i){return'<span class="'+(i+1===s?"nw":"")+'">'+t+"</span>"}).join("");
   var btn=na[1]?'<a class="btn" href="'+esc(na[1][0])+'"'+(na[1][0].indexOf("http")===0?' target="_blank" rel="noopener"':"")+">"+esc(na[1][1])+" →</a>":"";
@@ -566,7 +576,26 @@ function bindReviews(){var box=$("#stars"),rating=0;
 var ICONS={overview:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',brief:'<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',preview:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',changes:'<path d="M4 12l5 5L20 6"/>',content:'<path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/>',docs:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/>',reviews:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>'};
 function ICO(k){return'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[k]+"</svg>"}
 var VIEWS={overview:vOverview,brief:vBrief,preview:vPreview,changes:vChanges,content:vContent,docs:vDocs,reviews:vReviews};
-function route(){if(!D)return;var hs=(location.hash||"#overview").slice(1).split("/"),h=hs[0],param=hs[1]||"";if(!VIEWS[h])h="overview";
+/* ---------- owner (Ben) view: read-only BGG Studio ---------- */
+function ownerView(){var ow=function(i){return'<div class="bx ow-c"><div class="top"><span class="mono">'+esc(i.business)+(i.received?" · "+esc(i.received):"")+'</span><span class="tag">Waiting for your OK</span></div><h3>'+esc(i.title)+'</h3>'
+   +(i.did?'<ul class="ow-did">'+String(i.did).split("\n").filter(Boolean).map(function(l){return"<li>"+esc(l)+"</li>"}).join("")+"</ul>":"")
+   +(i.email?'<pre class="ow-mail">'+esc(i.email)+'</pre><div class="acts"><button class="btn or" data-copy="'+esc(i.email)+'">Copy email</button></div>':"")+"</div>"};
+  var nw=function(i){return'<div class="bx ow-c"><div class="top"><span class="mono">'+esc(i.business)+(i.received?" · "+esc(i.received):"")+'</span><span class="tag">New</span></div><h3>'+esc(i.title)+'</h3><p class="meta">'+esc(i.text)+"</p></div>"};
+  var cl=function(c){var bar="";for(var k=1;k<=6;k++)bar+='<i class="'+(k<c.stage?"dn":k===c.stage?"nw":"")+'"></i>';
+   return'<div class="bx ow-c"><div class="top"><h3>'+esc(c.business)+'</h3><span class="mono">Step '+c.stage+" of 6 · "+esc(c.stage_name)+'</span></div><div class="bar">'+bar+"</div>"
+   +(c.waiting_on?'<p class="meta">Waiting on <b>'+esc(c.waiting_on)+"</b>"+(c.next?": "+esc(c.next):"")+"</p>":"")
+   +(c.last?'<p class="meta">Last update '+esc(c.last)+"</p>":"")
+   +'<div class="acts">'+(c.portal?'<a class="btn gh" target="_blank" rel="noopener" href="'+esc(c.portal)+'">See their portal</a>':"")+(c.site?'<a class="btn gh" target="_blank" rel="noopener" href="'+esc(c.site)+'">Their website</a>':"")+"</div></div>"};
+  return'<span class="mono" style="color:var(--or2)">BGG Studio · updated '+esc(D.updated)+'</span><h1 style="margin-top:14px">Hi Ben,<br><em>here&#39;s everything.</em></h1>'
+   +'<p style="color:var(--mu);max-width:620px;margin:16px 0 0">A view-only copy of BGG Studio. To change anything, paste the client&#39;s email into Claude.</p>'
+   +'<div class="ow-h"><h3>Waiting for your OK</h3><span class="mono">'+D.review.length+'</span></div><div class="ow-list">'+(D.review.length?D.review.map(ow).join(""):'<div class="bx ow-empty">Nothing waiting. You&#39;re all caught up.</div>')+"</div>"
+   +(D["new"].length?'<div class="ow-h"><h3>New from clients</h3><span class="mono">'+D["new"].length+'</span></div><div class="ow-list">'+D["new"].map(nw).join("")+"</div>":"")
+   +'<div class="ow-h"><h3>Your clients</h3><span class="mono">'+D.clients.length+'</span></div><div class="ow-list">'+D.clients.map(cl).join("")+"</div>"}
+function bindOwner(){$$("[data-copy]").forEach(function(b){b.onclick=function(){var t=b.getAttribute("data-copy"),done=function(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy email"},1800)};
+  if(navigator.clipboard)navigator.clipboard.writeText(t).then(done,function(){fb(t);done()});else{fb(t);done()}}});
+  function fb(t){var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(e){}a.remove()}}
+function route(){if(!D)return;if(D.owner){$("#tabs").innerHTML="";$("#tabs").style.display="none";$("#view").innerHTML='<div class="view">'+ownerView()+"</div>";bindOwner();return}
+  var hs=(location.hash||"#overview").slice(1).split("/"),h=hs[0],param=hs[1]||"";if(!VIEWS[h])h="overview";
   $("#tabs").innerHTML=tabs().map(function(t){var dot=(t[0]==="brief"&&!D.brief_done&&stage()<=2)||(t[0]==="preview"&&D.preview_new)?'<span class="dot"></span>':"";return'<a href="#'+t[0]+'" class="'+(t[0]===h?"on":"")+'">'+ICO(t[0])+"<span>"+t[1]+"</span>"+dot+"</a>"}).join("");
   var v=$("#view");v.innerHTML='<div class="view">'+VIEWS[h](param)+"</div>";window.scrollTo({top:0});
   bindBrief();bindPreview(param);bindChanges();bindDocs();bindReviews();}
@@ -581,10 +610,10 @@ function confetti(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)re
    if(++t<160)requestAnimationFrame(f);else c.classList.add("hide")})()}
 
 /* ---------- auto login: saved device, or #login= link from the QR code ---------- */
-(async function(){var m=location.hash.match(/^#login=([^&]+)/),creds=null;
+(async function(){var m=location.hash.match(/^#login=([^&]+)/),creds=null,PEEK=/&peek/.test(location.hash);
   if(m){try{creds=atob(decodeURIComponent(m[1])).split("|")}catch(e){}history.replaceState(null,"","/portal/#overview")}
   if(!creds){try{creds=JSON.parse(localStorage.getItem("bgg-portal")||sessionStorage.getItem("bgg-portal")||"null")}catch(e){}}
-  if(creds){$("#le").value=creds[0];try{await login(creds[0],creds[1],true)}catch(e){$("#lerr").textContent="Please log in with your email and access code."}}
+  if(creds){$("#le").value=creds[0];try{await login(creds[0],creds[1],!PEEK)}catch(e){$("#lerr").textContent="Please log in with your email and access code."}}
 })();
 })();
 </script>

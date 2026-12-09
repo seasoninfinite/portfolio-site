@@ -3,9 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { CtaBand, JsonLd, PageHead } from "@/components/site/blocks";
+import { BeforeAfter } from "@/components/site/before-after";
 import { Devices } from "@/components/site/devices";
 import { ArrowUpRight, Check } from "@/components/site/icons";
 import { ProjectCard } from "@/components/site/project-card";
+import { ReviewCard } from "@/components/site/review";
 import { deviceSrc, getProject, projects } from "@/data/projects";
 import { abs, breadcrumbLd } from "@/lib/site";
 
@@ -137,6 +139,26 @@ export default async function ProjectPage({ params }: Props) {
           </div>
         </div>
       </section>
+
+      {p.review ? (
+        <section className="section--tight">
+          <div className="wrap">
+            <ReviewCard highlight stars={p.review.stars} quote={p.review.quote} name={p.review.name} role={p.review.role} />
+          </div>
+        </section>
+      ) : null}
+
+      {p.beforeAfter ? (
+        <section className="section--tight">
+          <div className="wrap">
+            <p className="eyebrow">Before &amp; after</p>
+            <h2 className="h3" style={{ margin: "14px 0 26px" }}>
+              Same clinic, same words. A completely different first impression.
+            </h2>
+            <BeforeAfter before={p.beforeAfter.before} after={p.beforeAfter.after} name={p.name} />
+          </div>
+        </section>
+      ) : null}
 
       <section className="section--tight section--white">
         <div className="wrap">

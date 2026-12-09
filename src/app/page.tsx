@@ -10,6 +10,7 @@ import { PREVIEW_HREF, PreviewOffer } from "@/components/site/offer";
 import { PhoneRow } from "@/components/site/phone-row";
 import { ProjectCard } from "@/components/site/project-card";
 import { ProjectSteps } from "@/components/site/project-steps";
+import { ReviewCard } from "@/components/site/review";
 import { Showcase } from "@/components/site/showcase";
 import { pricingFaqs } from "@/data/pricing";
 import { featuredProjects, projects } from "@/data/projects";
@@ -245,6 +246,52 @@ export default function Home() {
         </div>
       </section>
 
+      {/* PORTAL */}
+      <section className="section section--white" id="portal">
+        <div className="wrap portal-feat">
+          <div data-reveal>
+            <p className="eyebrow">Your client portal</p>
+            <h2 className="h2" style={{ marginTop: 18 }}>
+              Always know where your website is up to.
+            </h2>
+            <p className="lead" style={{ marginTop: 20 }}>
+              Every client gets a private portal. No chasing emails to find out what&apos;s happening: it&apos;s all in
+              one place, on your phone or computer.
+            </p>
+            <ul className="niche__list">
+              {[
+                "See which step your project is on, and what's next",
+                "Preview your site on a phone, tablet and laptop",
+                "Every change you ask for, tracked until it's done",
+                "Your invoices and documents, ready to download",
+              ].map((t) => (
+                <li key={t}>
+                  <Check /> {t}
+                </li>
+              ))}
+            </ul>
+            <p className="muted" style={{ fontSize: 15 }}>
+              Private to you and locked with your own access code. Prefer email? That works too.
+            </p>
+          </div>
+          <div className="portal-feat__shots" data-reveal>
+            <figure className="screen-shot">
+              <div className="screen-shot__bar" aria-hidden>
+                <i />
+                <i />
+                <i />
+              </div>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/work/portal/overview.webp" alt="The BGG client portal overview: project steps, what's next and updates" width={1600} height={1000} loading="lazy" />
+            </figure>
+            <figure className="screen-shot">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/work/portal/changes.webp" alt="The Changes tab: every requested change with its status" width={1600} height={1000} loading="lazy" />
+            </figure>
+          </div>
+        </div>
+      </section>
+
       {/* ABOUT */}
       <section className="section section--white">
         <div className="wrap about">
@@ -295,23 +342,30 @@ export default function Home() {
         </div>
       </section>
 
-      {/* QUOTE */}
+      {/* REVIEWS */}
       <section className="section--tight">
         <div className="wrap">
-          <figure className="quote" data-reveal>
-            <blockquote>
-              &ldquo;I am beyond chuffed with my new website. Not only is it modern and sleek but it also perfectly
-              showcases what I can do for my clients. Ben took initiative and did some research to understand my
-              requirements.&rdquo;
-            </blockquote>
-            <figcaption>
-              <strong>CJ, CJG Medical Services</strong>
-              Occupational health ·{" "}
-              <Link href="/work/cjg-medical-services" style={{ textDecorationThickness: 2 }}>
-                See the site
-              </Link>
-            </figcaption>
-          </figure>
+          <div className="sec-head sec-head--split" style={{ marginBottom: 28 }}>
+            <h2 className="h2">In my clients&apos; words.</h2>
+            <p className="lead">Real reviews from real clients, shared with their permission.</p>
+          </div>
+          <div className="reviews">
+            <ReviewCard
+              highlight
+              stars={5}
+              quote="The quality and speed were all above expectations and experiences with other people I've hired. Ben is professional, patient, and has been fantastic to work with."
+              name="Laura Coster"
+              role="Founder & Clinical Director, Ask Your Dietitian"
+              href="/work/ask-your-dietitian"
+              hrefLabel="See the before & after"
+            />
+            <ReviewCard
+              quote="I am beyond chuffed with my new website. Not only is it modern and sleek but it also perfectly showcases what I can do for my clients. Ben took initiative and did some research to understand my requirements."
+              name="CJ, CJG Medical Services"
+              role="Occupational health"
+              href="/work/cjg-medical-services"
+            />
+          </div>
         </div>
       </section>
 

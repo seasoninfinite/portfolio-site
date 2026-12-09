@@ -42,6 +42,10 @@ export type Project = {
   built: string[];
   outcome: string;
   featured?: boolean;
+  /** A real client review, published with their permission. */
+  review?: { quote: string; name: string; role: string; stars: number };
+  /** Before/after screenshots (1600x1000) in public/work/before-after/. */
+  beforeAfter?: { before: string; after: string };
 };
 
 export const projects: Project[] = [
@@ -105,8 +109,7 @@ export const projects: Project[] = [
     summary: "A slow WordPress site rebuilt as a fast, modern clinic site with its own online shop.",
     tile: "#DCEBE5",
     tileDark: false,
-    status: "Rebuild launching soon",
-    currentUrl: "https://askyourdietitian.com",
+    liveUrl: "https://askyourdietitian.com",
     brief:
       "Laura's clinic was stuck on an ageing WordPress and Elementor site that nobody could maintain. She wanted it faster, easier to update and better at selling her webinars and guides.",
     built: [
@@ -116,8 +119,19 @@ export const projects: Project[] = [
       "Team, services and contact pages redesigned around booking",
       "Her legal pages, newsletter sign-ups and analytics carried over safely",
     ],
-    outcome: "A faster, cheaper-to-run site that sells for her and that she'll never have to fight with again.",
+    outcome: "Live since 30 November 2026: a faster, cheaper-to-run site that sells for her and that she'll never have to fight with again.",
     featured: true,
+    review: {
+      quote:
+        "The quality and speed were all above expectations and experiences with other people I've hired. Ben is professional, patient, and has been fantastic to work with.",
+      name: "Laura Coster",
+      role: "Founder & Clinical Director, Ask Your Dietitian",
+      stars: 5,
+    },
+    beforeAfter: {
+      before: "/work/before-after/ask-your-dietitian-before.webp",
+      after: "/work/before-after/ask-your-dietitian-after.webp",
+    },
   },
   {
     slug: "london-dietitian",
