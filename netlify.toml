@@ -21,3 +21,12 @@
   from = "/portal/"
   to = "/portal/index.html"
   status = 200
+# Ben's online BGG Studio (opens after his owner login; holds no data itself)
+[[redirects]]
+  from = "/portal/studio"
+  to = "/portal/studio/index.html"
+  status = 200
+[[redirects]]
+  from = "/portal/studio/"
+  to = "/portal/studio/index.html"
+  status = 200
