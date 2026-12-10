@@ -315,7 +315,7 @@ var GOLIVE=[
  ["care","you","Choose a care plan, if you'd like one (optional): monthly changes and hosting looked after"],
  ["review","you","Leave an honest review, if you're happy (optional, never rewarded)"]];
 function goLive(){var done=D.golive_done||[],list=(D.golive&&D.golive.length?D.golive:GOLIVE).filter(function(g){return g[3]!=="shop"||D.has_shop});
-  return list.map(function(g){return{key:g[0],who:g[1],text:g[2],ok:done.indexOf(g[0])>-1}})}
+  return list.map(function(g){return{key:g[0],who:g[1],text:g[2],ok:done.indexOf(g[0])>-1||(g[0]==="review"&&!!D.review_done)||(g[0]==="balance"&&!!D.balance_paid)}})}
 function stage(){return Math.max(1,Math.min(6,D.stage||1))}
 function roundsUsed(){return(D.rounds||[]).length}
 function tabs(){var s=stage(),got=D.received||[],allIn=D.checklist.every(function(c){return got.indexOf(c[0])>-1}),t=[["overview","Overview"]];
@@ -364,7 +364,7 @@ function vOverview(){var s=stage(),na=nextAction(),got=D.received||[],n=D.checkl
   var side='<div class="c4 side">'+
     (s<5?'<a class="bx ring" href="#content"><svg width="72" height="72" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="'+R+'" fill="none" stroke="rgba(244,242,236,.12)" stroke-width="7"/><circle cx="32" cy="32" r="'+R+'" fill="none" stroke="'+(pct===100?"#28c840":"#ff5a1f")+'" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+(C*pct/100).toFixed(1)+" "+C.toFixed(1)+'" transform="rotate(-90 32 32)"/></svg><div><span class="mono">Content received</span><span class="big">'+n+"/"+D.checklist.length+'</span><span style="color:var(--mu);font-size:14px">'+(pct===100?"Everything's in. Thank you!":"See what's still needed →")+"</span></div></a>":"")+
     (docs?'<div class="bx"><span class="mono or">Your documents</span><div class="minis">'+docs+"</div></div>":"")+
-    '<a class="bx refer" href="#reviews"><span class="mono or">Know a business owner?</span><b>£35 off your balance</b><small>for every business you send my way that buys a website.</small></a></div>';
+    '<a class="bx refer" href="#reviews"><span class="mono or">Know a business owner?</span><b>'+(D.balance_paid?"£35 back to you":"£35 off your balance")+'</b><small>for every business you send my way that buys a website.</small></a></div>';
   return'<span class="mono or">'+esc(D.business)+" · Updated "+esc(D.updated)+'</span><h1 style="margin:14px 0 0">Hi '+esc(D.first)+',<br><em>'+(s>=6?"you're live!":"here's where we are.")+"</em></h1>"+
   '<div class="track">'+track+'</div><div class="labels">'+labels+"</div>"+
   (D.notice?'<div class="notice" role="status">'+esc(D.notice)+"</div>":"")+'<div class="grid"><div class="bx next c8"><div><span class="mono">Step '+s+" of 6 · "+esc(STAGES[s-1])+"</span><p>"+esc(na[0])+"</p></div><div>"+btn+"</div></div>"+who+cardsHtml()+
@@ -412,8 +412,9 @@ function vChanges(){var used=roundsUsed(),left=D.rounds_total-used,s=stage();
     r.items.map(function(i,ix){var k="c"+r.n+"-"+ix,has=isPC()&&D.tour&&D.tour.laptop.rects[k];return'<div class="chg '+esc(i.status)+'"><span class="st">'+(i.status==="done"?TK:"")+'</span><div><b>'+esc(i.text)+"</b>"+(i.note?"<small>"+esc(i.note)+"</small>":"")+(has?'<a class="showme" href="#preview/'+k+'">Show me on my site →</a>':"")+'</div><span class="mono">'+(i.status==="done"?"Changed":i.status==="doing"?"Working on it":"Queued")+"</span></div>"}).join("")+"</div>"}).join("");
   var form=s>=3&&s<6&&left>0&&D.preview_link?'<div class="bx" style="margin-top:14px" id="crbox"><span class="mono or">Round '+(used+1)+' · Your list</span><h3 style="margin:6px 0 4px">Request changes</h3><p style="color:var(--mu);margin:0 0 14px;font-size:14.5px">Put everything for this round in one list. One line per change is perfect. Fixing my own mistakes never uses up a round.</p><textarea id="crt" rows="7" placeholder="1. Make the phone number bigger on the homepage&#10;2. Swap the second photo for the one of the counter&#10;3. ..."></textarea><div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn or" id="crs">Send round '+(used+1)+" changes</button></div></div>":"";
   var appr=s>=4&&s<6&&D.preview_link?'<div class="bx next" style="margin-top:14px;min-height:0;display:block" id="apbox"><span class="mono">Happy with it?</span><h2 style="margin:8px 0 6px">Approve and launch.</h2><p style="margin:0 0 6px;max-width:560px">When you approve, I\'ll send the balance invoice ('+esc(D.balance)+') and put your site live once it\'s paid.</p><label class="check-row" style="color:var(--tx)"><input type="checkbox" id="apc"> I\'ve checked everything, including spelling, prices, contact details and opening hours, and I approve the website to go live.</label><input type="text" id="apn" placeholder="Your full name" style="max-width:360px"><div style="margin-top:14px"><button class="btn or" id="aps">Approve my website</button></div></div>':"";
+  var since=(D.since_launch||[]).length?'<div class="bx round"><div class="hd"><div><span class="mono or">Since launch</span><h3 style="margin-top:4px">Small changes and fixes</h3></div><span class="tag ok">Done</span></div>'+D.since_launch.slice().reverse().map(function(i){return'<div class="chg done"><span class="st">'+TK+'</span><div><b>'+esc(i.text)+"</b><small>"+esc(i.date)+(i.note?" · "+esc(i.note):"")+'</small></div><span class="mono">Changed</span></div>'}).join("")+"</div>":"";
   return'<span class="mono or">Changes</span><h2 style="margin:12px 0 8px">Every change, <em>tracked.</em></h2><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:14px 0 6px">'+meter+'<span style="color:var(--mu)">'+left+" of "+D.rounds_total+" rounds of changes left</span></div>"+
-  (rounds||'<div class="bx empty" style="padding:40px 20px;margin-top:14px"><h3>No changes yet</h3><p style="margin:8px 0 0">When you send a round of changes, you\'ll see each one here, ticked off as I make it.</p></div>')+form+appr}
+  since+(rounds||(since?"":'<div class="bx empty" style="padding:40px 20px;margin-top:14px"><h3>No changes yet</h3><p style="margin:8px 0 0">When you send a round of changes, you\'ll see each one here, ticked off as I make it.</p></div>'))+form+appr}
 
 /* ---------- brief wizard ---------- */
 var STY=[["Clean and simple","#ffffff","#121210","#2f6bff","Geist"],["Warm and friendly","#f6e7d8","#3b2414","#d9692b","Geist"],["Bold and modern","#0d0d0d","#ffffff","#c6ff3d","Bricolage Grotesque"],["Premium and elegant","#14110d","#f1e6d2","#c9a45c","Georgia"],["Calm and natural","#e7ece3","#26372b","#7c9a6e","Georgia"],["Fun and playful","#ffe14d","#1b1b1b","#ff4d8d","Bricolage Grotesque"]];
@@ -519,7 +520,9 @@ function bindDocs(){$$("[data-doc]").forEach(function(b){b.onclick=async functio
 var REF_AMT = 35;
 function vReviews(){var s=stage(),open=s>=5,first=(D.client_name||"").split(" ")[0];
   var stars=[1,2,3,4,5].map(function(n){return'<button type="button" data-st="'+n+'" aria-label="'+n+' star'+(n>1?"s":"")+'">★</button>'}).join("");
-  var review=open?
+  var review=D.review_done?
+   '<div class="bx"><span class="mono or">Your review</span><h3 style="margin:8px 0 6px">Received. Thank you.</h3><p style="color:var(--mu);margin:0;font-size:14.5px">You\'ve already left your review, so there\'s nothing more to do here.</p></div>'
+   :open?
    '<div class="bx" id="rvbox"><span class="mono or">Your review</span><h3 style="margin:8px 0 6px">How was it, honestly?</h3>'+
    '<p style="color:var(--mu);margin:0 0 12px;font-size:14.5px">Good or bad, I want to hear it. It helps me get better, and it helps other small businesses decide. <b style="color:var(--tx)">There\'s no reward for reviews</b>, and what you write never affects your price or support.</p>'+
    '<label class="mono" style="color:var(--mu)">Your rating</label><div class="stars" id="stars">'+stars+'</div>'+
@@ -530,10 +533,10 @@ function vReviews(){var s=stage(),open=s>=5,first=(D.client_name||"").split(" ")
    '<div style="display:flex;justify-content:flex-end"><button class="btn or" id="rvs">Send my review</button></div></div>'
    :'<div class="bx empty"><span class="mono or">Your review</span><h3 style="margin:8px 0 6px">This opens when your site is approved</h3><p style="color:var(--mu);margin:0;font-size:14.5px">That way you\'re reviewing the finished website, not a work in progress.</p></div>';
   var ref='<div class="bx or" id="refbox" style="margin-top:14px"><span class="mono">Refer a business</span>'+
-   '<div style="display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap;margin:10px 0 4px"><div class="ref-amt">£'+REF_AMT+' off</div><p style="margin:0 0 6px;max-width:420px;font-size:15.5px">your final payment for every business you send my way that buys a website.</p></div>'+
+   '<div style="display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap;margin:10px 0 4px"><div class="ref-amt">£'+REF_AMT+(D.balance_paid?' back':' off')+'</div><p style="margin:0 0 6px;max-width:420px;font-size:15.5px">'+(D.balance_paid?'to you':'your final payment')+' for every business you send my way that buys a website.</p></div>'+
    '<div class="rsteps"><div><span class="n">01</span><b>Tell them about me</b><p>Send their details below (with their OK), or ask them to mention <strong style="color:#fff">'+esc(D.business||"your business")+'</strong> when they get in touch.</p></div>'+
    '<div><span class="n">02</span><b>They buy a website</b><p>Any package, from the £125 One Page site. It counts once they\'ve paid their deposit.</p></div>'+
-   '<div><span class="n">03</span><b>You get £'+REF_AMT+'</b><p>£'+REF_AMT+' comes off your balance invoice. Already paid? I\'ll send you £'+REF_AMT+' back.</p></div></div>'+
+   '<div><span class="n">03</span><b>You get £'+REF_AMT+'</b><p>'+(D.balance_paid?'I send you £'+REF_AMT+' by bank transfer.':'£'+REF_AMT+' comes off your balance invoice. Already paid? I\'ll send you £'+REF_AMT+' back.')+'</p></div></div>'+
    '<div id="refform"><div class="two"><input type="text" id="rfb" placeholder="Their business name"><input type="text" id="rfn" placeholder="Their name"></div>'+
    '<div class="two" style="margin-top:10px"><input type="text" id="rfc" placeholder="Their email or phone number"><input type="text" id="rfx" placeholder="Anything I should know? (optional)"></div>'+
    '<label class="check-row" style="color:#fff"><input type="checkbox" id="rfk"> They\'ve said it\'s OK for Ben to get in touch with them.</label>'+
@@ -545,8 +548,8 @@ function vReviews(){var s=stage(),open=s>=5,first=(D.client_name||"").split(" ")
    '<li>Referring yourself, or another business you own, doesn\'t count.</li>'+
    '<li>It\'s completely separate from reviews: you never need to leave a review to get it, and reviews are never rewarded.</li>'+
    '<li>I may change this offer for future referrals, but anyone you\'ve already referred keeps your £'+REF_AMT+'.</li></ul></details></div>';
-  return'<span class="mono or">Reviews &amp; referrals</span><h2 style="margin:12px 0 0">Thank you'+(first?", "+esc(first):"")+'. <em>Spread the word?</em></h2>'+
-   '<p style="color:var(--mu);margin:10px 0 18px;max-width:620px">Two things that help a one-person business more than anything: an honest review, and telling a business owner you know. They\'re separate. Do either, both, or neither.</p>'+
+  return'<span class="mono or">Reviews &amp; referrals</span><h2 style="margin:12px 0 0">Thank you'+(first?", "+esc(first):"")+'. <em>'+(D.review_done?'Know someone?':'Spread the word?')+'</em></h2>'+
+   '<p style="color:var(--mu);margin:10px 0 18px;max-width:620px">'+(D.review_done?'Your review is in. If you know a business owner who needs a website, you can tell them about me below.':'Two things that help a one-person business more than anything: an honest review, and telling a business owner you know. They\'re separate. Do either, both, or neither.')+'</p>'+
    '<div class="grid"><div class="c7">'+review+'</div><div class="c5">'+
    '<div class="bx"><span class="mono or">Why it matters</span><p style="color:var(--mu);margin:10px 0 0;font-size:14.5px">Most of my work comes from word of mouth. A few honest lines from you tell other small businesses what working with me is really like, far better than I can.</p></div></div></div>'+ref}
 function bindReviews(){var box=$("#stars"),rating=0;
