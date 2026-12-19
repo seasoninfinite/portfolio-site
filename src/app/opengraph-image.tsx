@@ -47,7 +47,7 @@ export default function OgImage() {
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 28, color: "#33322e" }}>
           <span>Web designer · Solihull &amp; UK-wide</span>
-          <span style={{ fontWeight: 700 }}>From £199.99 · No VAT</span>
+          <span style={{ fontWeight: 700 }}>From £125 · No VAT</span>
         </div>
       </div>
     ),

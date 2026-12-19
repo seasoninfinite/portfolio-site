@@ -10,9 +10,9 @@ import { projects } from "@/data/projects";
 import { abs, breadcrumbLd } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Web Design Birmingham from £199.99",
+  title: { absolute: "Web Design Birmingham | Cheap Websites from £125" },
   description:
-    "Birmingham web designer for small businesses. Fast, modern websites from £199.99 with no VAT, live in as little as 3 days. Free homepage preview before you pay.",
+    "Birmingham web designer for small businesses. Fast, modern websites from £125 with no VAT, live in as little as 3 days. Free homepage preview before you pay.",
   alternates: { canonical: "/web-design-birmingham" },
 };
 
@@ -21,7 +21,7 @@ const areas = ["Birmingham city centre", "Jewellery Quarter", "Digbeth", "Edgbas
 const faqs = [
   {
     q: "How much does a website cost in Birmingham?",
-    a: "Birmingham agencies commonly charge £1,500 or more for a small-business website. My fixed packages start at £199.99 for up to 3 pages, £349.99 for up to 6 pages and £499.99 for a premium 10-page site, with no VAT to add.",
+    a: "Birmingham agencies commonly charge £1,500 or more for a small-business website. My fixed packages start at £125 for a single page, £199.99 for up to 3 pages, £349.99 for up to 6 pages and £499.99 for a premium 10-page site, with no VAT to add.",
   },
   {
     q: "Are you based in Birmingham?",
@@ -57,7 +57,7 @@ export default function BirminghamPage() {
         crumbs={[{ name: "Web design Birmingham" }]}
         eyebrow="Web designer · Birmingham & West Midlands"
         title="Birmingham web design that wins you customers."
-        lead="Birmingham is packed with competition. Your website is how you stand out. I build fast, modern, hand-coded websites for Birmingham businesses from £199.99, with no VAT, no agency mark-up and a free homepage preview before you spend a penny."
+        lead="Birmingham is packed with competition. Your website is how you stand out. I build fast, modern, hand-coded websites for Birmingham businesses from £125, with no VAT, no agency mark-up and a free homepage preview before you spend a penny."
       >
         <div className="hero__actions">
           <Link href="/contact" className="btn btn--accent">

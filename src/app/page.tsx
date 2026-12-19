@@ -16,9 +16,9 @@ import { pricingFaqs } from "@/data/pricing";
 import { featuredProjects, projects } from "@/data/projects";
 
 export const metadata: Metadata = {
-  title: { absolute: "Websites That Win You Clients | From £199.99, Live in 3 Days" },
+  title: { absolute: "Cheap Website Design Solihull & UK from £125 | BGG" },
   description:
-    "Get a custom, hand-coded website from £199.99 with no VAT. ✓ Live in 3 days ✓ Free homepage preview ✓ Only pay the rest when you're happy. Free quote →",
+    "Get a custom, hand-coded website from £125 with no VAT. ✓ Live in 3 days ✓ Free homepage preview ✓ Only pay the rest when you're happy. Free quote →",
   alternates: { canonical: "/" },
 };
 
@@ -83,7 +83,7 @@ export default function Home() {
               </div>
               <ul className="trust-row">
                 <li>
-                  <CheckCircle /> From £199.99, no VAT
+                  <CheckCircle /> From £125, no VAT
                 </li>
                 <li>
                   <CheckCircle /> Live in days, not months

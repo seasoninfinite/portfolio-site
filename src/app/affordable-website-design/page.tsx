@@ -8,9 +8,9 @@ import { PayNote, PriceCards } from "@/components/site/pricing";
 import { abs, breadcrumbLd } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Affordable Website Design UK from £125",
+  title: { absolute: "Cheap Websites UK from £125 | Affordable Web Design" },
   description:
-    "Affordable website design for UK small businesses: custom, hand-coded sites from £125 with no VAT. Cheap price, premium look. Free homepage preview first.",
+    "Cheap websites for UK small businesses: custom, hand-coded sites from £125 with no VAT. Cheap price, premium look. Based in Solihull, working UK-wide.",
   alternates: { canonical: "/affordable-website-design" },
 };
 

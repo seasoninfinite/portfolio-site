@@ -9,9 +9,9 @@ import { buildPlans, carePlans, formatGBP, pricingFaqs } from "@/data/pricing";
 import { abs, breadcrumbLd } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Website Design Prices UK from £199.99",
+  title: "Website Design Prices UK from £125",
   description:
-    "Fixed website prices: Starter £199.99, Growth £349.99, Premium £499.99. Care plans from £10 a month. No VAT, 50% deposit, the rest when you're happy.",
+    "Fixed website prices: One Page £125, Starter £199.99, Growth £349.99, Premium £499.99. Care plans from £10 a month. No VAT, 50% deposit, the rest when you're happy.",
   alternates: { canonical: "/pricing" },
 };
 

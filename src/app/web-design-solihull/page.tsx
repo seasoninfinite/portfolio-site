@@ -10,9 +10,9 @@ import { projects } from "@/data/projects";
 import { abs, breadcrumbLd } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "Web Design Solihull from £199.99",
+  title: { absolute: "Web Design Solihull | Cheap Websites from £125" },
   description:
-    "Web designer in Solihull building fast, modern websites for Solihull, Knowle, Dorridge, Shirley and Birmingham businesses. Fixed prices from £199.99, no VAT.",
+    "Cheap, professional websites for Solihull businesses from £125, no VAT. A Solihull web designer serving Shirley, Knowle, Dorridge, Olton and Birmingham.",
   alternates: { canonical: "/web-design-solihull" },
 };
 
@@ -21,7 +21,7 @@ const areas = ["Solihull town centre", "Shirley", "Olton", "Knowle", "Dorridge",
 const faqs = [
   {
     q: "How much does a website cost in Solihull?",
-    a: "With me, a professional small-business website costs from £199.99 for up to 3 pages, £349.99 for up to 6 pages and £499.99 for a premium 10-page site. Many agencies in the West Midlands charge £1,000 or more for a similar site.",
+    a: "With me, a professional small-business website costs from £125 for a single page, £199.99 for up to 3 pages, £349.99 for up to 6 pages and £499.99 for a premium 10-page site. Many agencies in the West Midlands charge £1,000 or more for a similar site.",
   },
   {
     q: "Do you only work with Solihull businesses?",
@@ -57,7 +57,7 @@ export default function SolihullPage() {
         crumbs={[{ name: "Web design Solihull" }]}
         eyebrow="Local web designer · Solihull"
         title="Web design in Solihull that brings in local customers."
-        lead="I'm Ben, a Solihull web designer building fast, modern websites for local businesses, from trades and clinics to cafés and consultants. Fixed prices from £199.99, no VAT, and a site you'll be proud to send people to."
+        lead="I'm Ben, a Solihull web designer building fast, modern websites for local businesses, from trades and clinics to cafés and consultants. Fixed prices from £125, no VAT, and a site you'll be proud to send people to."
       >
         <div className="hero__actions">
           <Link href="/contact" className="btn btn--accent">
@@ -107,6 +107,13 @@ export default function SolihullPage() {
                 </li>
               ))}
             </ul>
+            <h3>Cheap websites in Solihull, without the cheap look</h3>
+            <p>
+              Need a website on a tight budget? A one-page site costs £125 and a three-page site £199.99, both with no
+              VAT on top. You still get a custom design, a site that works on phones and the basics Google needs to
+              find you. Compare every option on the <Link href="/affordable-website-design">cheap websites</Link>{" "}
+              page.
+            </p>
             <h3>Areas I cover</h3>
             <p>{areas.join(" · ")}, plus the rest of the West Midlands and anywhere in the UK by video call.</p>
             <p>
