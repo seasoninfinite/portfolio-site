@@ -3,7 +3,7 @@ import type { MetadataRoute } from "next";
 import { projects } from "@/data/projects";
 import { getSiteOrigin } from "@/lib/site-url";
 
-const LAST_UPDATED = new Date("2026-11-20");
+const LAST_UPDATED = new Date("2026-12-19");
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = getSiteOrigin();
@@ -13,6 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/work", priority: 0.9, freq: "weekly" },
     { path: "/web-design-solihull", priority: 0.9, freq: "monthly" },
     { path: "/web-design-birmingham", priority: 0.9, freq: "monthly" },
+    { path: "/website-design-for-dietitians", priority: 0.9, freq: "monthly" },
     { path: "/affordable-website-design", priority: 0.8, freq: "monthly" },
     { path: "/contact", priority: 0.8, freq: "monthly" },
     { path: "/about", priority: 0.7, freq: "monthly" },

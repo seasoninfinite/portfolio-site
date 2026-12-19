@@ -30,7 +30,7 @@ export function FooterEmailComposer() {
         onChange={(e) => setEmail(e.target.value)}
         required
       />
-      <button type="submit" className="btn btn--accent btn--sm" aria-label="Open an email to BGG Website Design">
+      <button type="submit" className="btn btn--accent btn--sm" aria-label="Send an email to BGG Website Design">
         Send
       </button>
     </form>

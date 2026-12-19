@@ -47,7 +47,7 @@ export function SiteHeader() {
     <>
     <header ref={headerRef} className={`site-header${scrolled || open ? " is-scrolled" : ""}`}>
       <div className="wrap site-header__bar">
-        <Link href="/" className="brand" aria-label={`${SITE.name}, home`}>
+        <Link href="/" className="brand">
           <span className="brand__mark" aria-hidden>
             BGG
           </span>

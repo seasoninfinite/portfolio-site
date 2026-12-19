@@ -199,8 +199,8 @@ export default function Home() {
                   </li>
                 ))}
               </ul>
-              <Link href="/work" className="btn">
-                See the health &amp; wellness work <ArrowUpRight />
+              <Link href="/website-design-for-dietitians" className="btn">
+                Websites for dietitians <ArrowUpRight />
               </Link>
             </div>
             <PhoneRow />

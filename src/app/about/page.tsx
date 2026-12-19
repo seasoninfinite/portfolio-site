@@ -72,7 +72,7 @@ export default function AboutPage() {
             <h2>Who I work with</h2>
             <p>
               Small businesses, sole traders and health practitioners, especially{" "}
-              <Link href="/work">dietitians and health practitioners</Link>. I&apos;m based in{" "}
+              <Link href="/website-design-for-dietitians">dietitians and health practitioners</Link>. I&apos;m based in{" "}
               <Link href="/web-design-solihull">Solihull</Link>{" "}and work with clients all over the UK, by email and
               video call.
             </p>

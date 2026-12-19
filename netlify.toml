@@ -12,6 +12,24 @@
   status = 301
   force = true
 
+# Old addresses Google still remembers: send them to the pages that replaced them.
+[[redirects]]
+  from = "/websites-for-dietitians"
+  to = "/website-design-for-dietitians"
+  status = 301
+[[redirects]]
+  from = "/concepts/alder-finch-dental/*"
+  to = "/work/alder-finch-dental"
+  status = 301
+[[redirects]]
+  from = "/concepts/fernbrook-landscapes/*"
+  to = "/work/fernbrook-landscapes"
+  status = 301
+[[redirects]]
+  from = "/concepts/*"
+  to = "/work"
+  status = 301
+
 # Client portal: a static app in public/portal (BGG Onboarding Kit). Serve it at /portal and /portal/.
 [[redirects]]
   from = "/portal"

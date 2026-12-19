@@ -41,6 +41,9 @@ export function SiteFooter() {
                 <Link href="/web-design-birmingham">Web design in Birmingham</Link>
               </li>
               <li>
+                <Link href="/website-design-for-dietitians">Websites for dietitians</Link>
+              </li>
+              <li>
                 <Link href="/affordable-website-design">Affordable website design</Link>
               </li>
               <li>
