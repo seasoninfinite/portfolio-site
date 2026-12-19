@@ -56,7 +56,7 @@ Sources: [Business eligibility guidelines](https://support.google.com/business/a
 - **If you do go and meet local clients in person** (at their shop, clinic or home, around Solihull/Birmingham): you qualify as a *service-area business*. Keep the address hidden, keep the service areas (within about 2 hours' drive), and finish the video verification.
 - **If every client is by email, phone and video only:** you don't qualify. Google can suspend the profile, so don't verify it with a misleading video; skip it and rely on the directories and reviews below. (Reviews can then go on FreeIndex/Trustpilot instead.)
 
-Only you know which it is.
+**Decided 19 Dec 2026: Ben works with every client online, so BGG does not qualify. Don't verify the profile; leave it unverified or delete it. Reviews go on FreeIndex/Trustpilot instead.**
 
 ## 3. Free directory listings (Ben creates the accounts)
 
@@ -88,3 +88,8 @@ Skip anything that asks for payment to "boost" or "verify".
 ## 4. Client-site footer credits (biggest link win)
 
 With each client's permission, a small "Website by BGG Website Design" link in their footer. Real sites linking to you is what the Solihull agencies have and you don't.
+
+## 5. Follow-up, 19 Dec (afternoon)
+- Titles retargeted (commit f8b6307): home "Cheap Website Design Solihull & UK from £125", Solihull "Web Design Solihull | Cheap Websites from £125", Birmingham likewise, affordable page "Cheap Websites UK from £125 | Affordable Web Design", pricing "from £125". "From £199.99" replaced with £125 wherever it claimed to be the lowest price; share image too.
+- **Deploy refused: bengerrardgrobler is out of Netlify credits** (account cycle started 29 Nov, so expect a reset around 29 Dec). The commit is on GitHub; trigger a build (POST /sites/c7733f49-.../builds) once credits are back, then request indexing for /, /web-design-solihull, /affordable-website-design, /web-design-birmingham, /pricing.
+- Indexing requested 19 Dec: /website-design-for-dietitians, /work/ask-your-dietitian, /work/london-dietitian, /work/family-wellbeing-dietitian, /work/cjg-medical-services.
