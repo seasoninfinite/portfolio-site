@@ -9,7 +9,11 @@ export const metadata: Metadata = {
   description:
     "What a small-business website really costs in the UK in 2026: DIY builders, freelancers and agencies compared, plus hosting, care plans and hidden costs.",
   alternates: { canonical: "/how-much-does-a-website-cost" },
-  openGraph: { type: "article" },
+  // A page-level openGraph replaces the layout's, so the share image must be restated here.
+  openGraph: {
+    type: "article",
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "BGG Website Design" }],
+  },
 };
 
 const PUBLISHED = "2026-11-20";

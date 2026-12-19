@@ -47,3 +47,6 @@ backup_*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Netlify CLI local state
+.netlify

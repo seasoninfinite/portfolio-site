@@ -91,6 +91,8 @@ const structuredData = {
       image: `${siteOrigin}/opengraph-image`,
       priceRange: "£125–£499.99",
       founder: { "@id": `${siteOrigin}/#ben` },
+      // Profiles Google can tie to this business. Add the Google Business Profile link once it is verified.
+      sameAs: ["https://www.instagram.com/bggwebsitedesign/"],
       address: {
         "@type": "PostalAddress",
         addressLocality: "Solihull",
